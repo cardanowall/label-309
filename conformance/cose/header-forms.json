@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "primitive": "cose-header-forms",
+  "source": "RFC 9052 §3, §4.4; Label 309 protected-header byte-preservation rule",
+  "description": "Which COSE header maps a verifier reads. The protected header is read from the published bytes in any encoding of the map and those bytes enter Sig_structure[1] unchanged; labels are integers or text strings and are unique; values stay within the data model of the canonical profile. The verification call is the Label 309 one: detached payload, record_body_cbor_hex, no out-of-band signer key. A structural validator reports each MALFORMED_SIG_COSE case as MALFORMED_SIG_COSE_SIGN1.",
+  "vectors": [
+    {
+      "name": "protected-canonical",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a0f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "Baseline."
+    },
+    {
+      "name": "protected-indefinite-length-map",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845827bf0127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737ffa0f65840b7748402ccacec1c0af2a4bd9dc62e7949eea25732dd01d39545eed4cce956e0d971f4de3ad99ca6cc1f97c91d439f807dd4ab0acd9b9d061467c96a8ae50306",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "The same header map in the indefinite-length encoding; the published bytes are signed, so the signature is sound."
+    },
+    {
+      "name": "protected-kid-in-chunks",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845828a20127045f50d04ab232742bb4ab3a1368bd4615e4e650d0224ab71a016baf8520a332c9778737ffa0f65840777375ca39b881885ecbc8443c901266cbe7c044acf3e5308666d60d0a7225b12af830f258f512deef33ed475a6a629db25b79fbb6799784070a3a4cccc1b502",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "The kid value in the indefinite-length encoding."
+    },
+    {
+      "name": "protected-text-value-in-chunks",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582fa30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873761787f616162c3a9ffa0f658403725af38d49de291e5147d7ffec1d9e3fd50d2917ec62fa819bc1fa35a5339b5e6864cc204bc76a336aa7ea9d766ebae1fbab3a69af423b9b07bc75f766a8d01",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "A text value in the indefinite-length encoding."
+    },
+    {
+      "name": "protected-text-chunk-splits-a-character",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582ea30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873761787f61c361a9ffa0f65840a713c5c7f50e2139bc893db80917b68acfb2213f3d889089514273b258a43800b859597c36bd73ba9ad50b9122aca7022daa26eafd87a57b248f75647b7fcf0f",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "RFC 8949 §3.2.3: each chunk is a text string of its own."
+    },
+    {
+      "name": "protected-unknown-label-unsorted-value",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582fa36178a2616201616102045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787370127a0f658408be86cbcb469a1c4a2665e9de3e8dab4f0d18851986de7ad34fc87ae48079ae58567f8e691ac7f698175bb13ea730c5f1f672281f935ef059cc2ad57cb208b06",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "An unknown label, out of order, whose value is itself not canonical."
+    },
+    {
+      "name": "protected-label-uint-max",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845830a30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787371bffffffffffffffff00a0f65840e47d5035778bdb1409de29274be76e3d75ee7126e13b70b99cee7e452c0428a0df1a62724f16883c1af3652f5bb9dbe9f16bf5edce4073f1e39c363a2659f102",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "A label may be any integer."
+    },
+    {
+      "name": "protected-empty-map-wrapped",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "8441a0a0f65840d17665ecb0e3bfd917e8e8981647e0a880f8e37bf8993be48ba280efa344ffa8f52be2bcc46b4315e1c99a88f97a74846243d14798bd33c69d5df9fbec013507",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "An empty header is the zero-length byte string."
+    },
+    {
+      "name": "protected-empty-indefinite-map-wrapped",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "8442bfffa0f6584085d892790382af1fb2af8a945f7ae4fd43a4681a3147ad647d9b4c29064f2e56d525750b0526b2e2a452142f1746db726f7e02c1bc97a9a5b35335e1704c300c",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "An empty header is the zero-length byte string."
+    },
+    {
+      "name": "protected-duplicate-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845828a30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787370127a0f65840268c051473d13f05da26897f4f9beb1540b9b5e7089833a75a72cb5b9bb08ea0d3b6b1857b2d18bea7a0f98e8c2b9c3ccb6885558c6541d5f54b67d64f007a08",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "RFC 9052 §3: labels in a header map are unique."
+    },
+    {
+      "name": "protected-duplicate-label-in-two-encodings",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845829a30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737180126a0f65840114fb2dfa8ca9cc315a7c13e20e884269202502244fd2e8afdeeea984d1d3fc187fde411467c45ba380eba84971fc8d22228b9acd4da10313ccf013bef9a6707",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "0x01 and 0x1801 are the same label."
+    },
+    {
+      "name": "protected-duplicate-key-in-value",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582ea30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787376178a20100180100a0f658408d546a1d296c79e011c788cd9434491e56a1c741ec0ef16ae2608e09af9a8127073148ee0ca6870d51dd8f061b4ecc36257bbc7fe1ffb7a523bd122b1ada280e",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "Duplicate keys are refused at any depth."
+    },
+    {
+      "name": "protected-bool-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845828a30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737f500a0f65840b786c6deb7ea739baa38efaca0cb0a97670a8f2171cb8c1ce57aca8c38dc539df38c34f4f2e17499422d451119ab9b0a5090a67304db527fad1a239a4bb0230c",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "A label is an integer or a text string."
+    },
+    {
+      "name": "protected-true-for-alg-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a2f527045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a0f65840c4334d16b2c3db27aebbe312de928c25617c22fac4e808bce2df250e09d4da86575dfad6909c9b778ef10a7b3bcd0b75d694672ea94746f6eb2563f04d543706",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "true is not the label 1."
+    },
+    {
+      "name": "protected-bytes-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845829a30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737410100a0f658408e6c52c88ba70c730cd5e4c13017a9fd710943dc2fa040b33267c55d73874272c845598772e05c727b1bea1f2e0509e069b75e919fd567568846b3e7be8e4407",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "A label is an integer or a text string."
+    },
+    {
+      "name": "protected-tagged-value",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582aa30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787376178c100a0f658408982ad321fb973f152d1d94266e5421ac28f690c0df26ab1096ec38eb3929f53aa769c4a3943beff852e132d858ce7eae4a20aef6e7b27b57b8cbe4e61456c0e",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "Any encoding of the header map is read, but its values stay within the profile: no tags."
+    },
+    {
+      "name": "protected-float-value",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84582ba30127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787376178f93c00a0f658403aea34d9643d1d9f01b479f312b701d94de1cab8aef5099f84e622865565931ec9bf65f9f6517b2c651cdc9cf0a14523686d571786ff24a68df0b6ed1538990f",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "Any encoding of the header map is read, but its values stay within the profile: no floats."
+    },
+    {
+      "name": "protected-not-a-map",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "84428101a0f65840dd6083be2a9450fb03896b425e7d66a3785b7757411add1711503662cf6fa9f13e435ca04510982b59f29fcf7ab6cf4f9c2a227584b65e5959fa5314635a5f0b",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      }
+    },
+    {
+      "name": "protected-trailing-byte",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845827a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873700a0f65840b76b3ebd754dc75b65d2b8213493032fe8d39a9403df3213ab15b77ca4d62807cebcf95794bcbec9309619421534c94a1c678bd1705f80445bf1411598877d03",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "Bytes after the header map."
+    },
+    {
+      "name": "protected-truncated",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845825a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787a0f65840536f06f75be7fa538e6fffbe8a0d0a8ebb7c6c4386240ebc08a880613db79ea3ca95a8f9cbf2620073b0ef4d7eef7363b5921e992164b757504c9a68f92bfb0c",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      }
+    },
+    {
+      "name": "unprotected-bool-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a1f500f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "The unprotected header is not signed, so anyone can republish a record in this form; every implementation must refuse it alike."
+    },
+    {
+      "name": "unprotected-bytes-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a1410100f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "A label is an integer or a text string."
+    },
+    {
+      "name": "unprotected-null-label",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a1f600f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": false,
+        "error_code": "MALFORMED_SIG_COSE"
+      },
+      "note": "A label is an integer or a text string."
+    },
+    {
+      "name": "unprotected-label-uint-max",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a11bffffffffffffffff00f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "A label may be any integer."
+    },
+    {
+      "name": "unprotected-text-label-constructor",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a16b636f6e7374727563746f7200f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "A text label is data, whatever a language uses the word for."
+    },
+    {
+      "name": "unprotected-text-label-proto",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a1695f5f70726f746f5f5fa166686173686564f5f6584044a6f0de013aebe1a1dcfe55636a6ade0dc7d03d8814f7e727df2b5ed77c12bd9c2f71f6b17c096e7b2865193d9d48d7fcd77fc4095d3e9b0179ec3a5e3c9805",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      },
+      "note": "A text label is data; the nested value does not switch the hashed mode on."
+    },
+    {
+      "name": "protected-text-label-constructor-only",
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "cose_sign1_hex": "844ea16b636f6e7374727563746f7200a0f65840cd6c48eee0a6349253451765678c0d9a633fae01856b9a3ba0c6186396775e2b7cf99e9d20365cb317d95942c7de93712e17628c68ce1de83c2bd63d88b94c0d",
+      "expected_result": {
+        "ok": false,
+        "error_code": "UNSUPPORTED_SIG_ALG"
+      },
+      "note": "The header is a map without an alg label."
+    }
+  ]
+}

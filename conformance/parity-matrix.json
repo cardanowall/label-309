@@ -12,19 +12,20 @@
       "area": "cbor",
       "files": [
         "canonical-encode-rfc8949-kat.json",
-        "canonical-encode-roundtrip.json"
+        "canonical-encode-roundtrip.json",
+        "canonical-reencode.json"
       ],
       "kind": "encode-kat",
       "notes": "Bytewise canonical encoding, externally pinned to RFC 8949. Round-trip identity encode(decode(bytes)) == bytes."
     },
     {
-      "vector_class": "Canonical CBOR — decode rejection (duplicate-key, malformed)",
+      "vector_class": "Canonical CBOR — decode rejection (duplicate-key, non-minimal, tagged, trailing, malformed)",
       "area": "cbor",
       "files": [
         "canonical-decode-negative.json"
       ],
       "kind": "negative",
-      "notes": "Includes the duplicate-key rejection vector; every implementation MUST reject the same byte sequences with the same outcome."
+      "notes": "Includes duplicate and unsorted keys, non-shortest arguments, semantic tags, and bytes after the top-level item; every implementation MUST reject the same byte sequences with the same outcome."
     },
     {
       "vector_class": "Content hash — SHA-256 / BLAKE2b-256 + dual-hash equivalence",
@@ -141,10 +142,29 @@
         "sign1-verify.json",
         "sign1-strict-ed25519.json",
         "to-sign-verbatim.json",
-        "attached-detached-transform.json"
+        "attached-detached-transform.json",
+        "header-forms.json"
       ],
       "kind": "kat",
       "notes": "RFC 9052 encoder mechanics plus the production-form record-level COSE_Sign1 (detached payload, domain-separated to_sign prefix). to-sign-verbatim pins the protected-header byte-preservation rule: Sig_structure[1] takes the published COSE_Sign1[0] bytes verbatim, never a re-canonicalisation. attached-detached-transform pins the CIP-30 payload detachment: one signature verifies in both payload carriages, and only the detached form may be embedded in sigs[i]."
+    },
+    {
+      "vector_class": "Record signatures: the two forms of Sig_structure[3] (plain and CIP-8 hashed)",
+      "area": "cose",
+      "files": [
+        "sign1-label309-modes.json"
+      ],
+      "kind": "kat",
+      "notes": "to_sign = utf8(\"cardano-poe-record-sig-v1\") || record_body_cbor. Sig_structure[3] is to_sign itself, or Blake2b-224(to_sign) when the unprotected header carries the text key \"hashed\" with the boolean true. build_vectors pin the structure, the signature and the COSE_Sign1 bytes a signing helper produces from the headers it is given (no flag, true, false), so that what it builds always verifies. verify_vectors pin the verdict for each form, and that a signature made over one form does not verify under the other."
+    },
+    {
+      "vector_class": "COSE_Key: reading an inline Ed25519 signer key",
+      "area": "cose",
+      "files": [
+        "cose-key-ed25519.json"
+      ],
+      "kind": "mixed",
+      "notes": "The bytes of a `cose_key` either yield a 32-byte Ed25519 public key (expected_public_key_hex) or yield none (null), in which case a verifier reports SIGNER_KEY_UNRESOLVED. A key is read from a canonical CBOR map with kty 1, crv 6 and a 32-byte label -2; label 3 (alg), when present, must equal -8, whichever of -8 and -19 the signature names. Bytes after the map, labels out of order, other key types and curves, and a key of 31 or 33 bytes yield none."
     },
     {
       "vector_class": "Wallet COSE_Sign1 (CIP-30) — valid per-wallet shape-vectors",
@@ -172,14 +192,15 @@
       "notes": "Whole-body chunk-array reassembly (boundaries are semantics-free; zero-length chunks tolerated), the carriage-error taxonomy (CHUNK_TOO_LARGE / MALFORMED_CBOR), and the three Conway auxiliary-data envelope forms with type-and-tag-only dispatch (an untagged map is always the metadata map). Fixed input bytes; accepted forms pin the exact reassembled body."
     },
     {
-      "vector_class": "Cardano binding — tx-hash / auxiliary_data_hash integrity + confirmation depth",
+      "vector_class": "Cardano binding — tx-hash / auxiliary_data_hash integrity + transaction-envelope encodings + confirmation depth",
       "area": "cardano",
       "files": [
         "tx-binding.json",
+        "tx-envelope-encodings.json",
         "confirmation-depth.json"
       ],
       "kind": "kat",
-      "notes": "blake2b-256 bindings over synthetic minimal transaction bytes (TX_INTEGRITY_MISMATCH / METADATA_NOT_FOUND dispositions) and the depth = tip − block + 1 arithmetic with the threshold comparison pinned on both sides."
+      "notes": "blake2b-256 bindings over synthetic minimal transaction bytes (TX_INTEGRITY_MISMATCH / METADATA_NOT_FOUND dispositions) and the depth = tip − block + 1 arithmetic with the threshold comparison pinned on both sides. The envelope vectors pin the exact body, witness-set, and auxiliary-data spans of whole transactions that use indefinite lengths, deep Plutus data, and 64-bit integers outside the record."
     },
     {
       "vector_class": "Seed-derive — seed -> Ed25519 + X25519 + X-Wing keys (3 seeds)",
@@ -210,6 +231,15 @@
       ],
       "kind": "kat",
       "notes": "The 32-byte identity seed <-> 'l309-seed-' bech32 string codec (BIP-173 classic, no length limit). Encode MUST emit the pinned UPPERCASE 'L309-SEED-1...' display form byte-exact; parse MUST accept both single-case bech32 forms and 64-hex-digit raw seeds (0x prefix and whitespace tolerated) and MUST reject each negative input with the pinned construction-API error code."
+    },
+    {
+      "vector_class": "Seed-derive: white space around pasted seeds and recipient strings",
+      "area": "seed-derive",
+      "files": [
+        "seed-white-space.json"
+      ],
+      "kind": "mixed",
+      "notes": "White space is the set of characters with the Unicode White_Space property, and nothing else: a byte order mark (U+FEFF), a zero-width space and the separators U+001C to U+001F are refused like any character that does not belong to the input. In the hexadecimal seed form white space is removed wherever it stands; around the checksummed seed form and around a recipient string it is trimmed, and inside them nothing is removed. parse_vectors and negative_vectors have the shape of the same groups in seed-encoding-kat.json; recipient_vectors pin the key a padded recipient string yields, or that the string is refused. The set is pinned because the default white-space classes of programming languages differ from it and from each other."
     },
     {
       "vector_class": "Multi-recipient sealed-PoE wrap — x25519 KEM",
@@ -312,6 +342,51 @@
       "notes": "All-zero X25519 shared secret (the slot is treated as failed; no CEK recovered → WRONG_RECIPIENT_KEY), cross-path confusion (a slots-shaped record decrypted with a passphrase input, or vice versa, MUST be refused before any AEAD), header-binding flips of scheme/aead/kem with shape-valid slots (the transcript-bound acceptance fails), hybrid header-binding via nonce swap, duplicate hybrid kem_ct (KEK reuse), and an X-Wing recipient public key of correct length whose ML-KEM ek fails the FIPS 203 modulus check (the sealing API rejects before any slot is produced → INVALID_RECIPIENT_KEY). The rejection verdict is pinned; envelope bytes are deterministic."
     },
     {
+      "vector_class": "Sealed-PoE: the order of checks when sealing and opening",
+      "area": "sealed-poe",
+      "files": [
+        "check-order.json"
+      ],
+      "kind": "negative",
+      "notes": "Every vector carries two faults and expects the outcome of the one that is checked first, on both key paths and in both directions. A mistake in the arguments or in the envelope is a typed error (with the index of the key for a key of a list); everything decided by keys or content is a reason. All typed errors precede any key work. Opening, slots path: the shape of the call, `hashes` (names, digest lengths, the empty map), scheme, aead, kem, nonce, slots present, number of slots, size of the envelope, the lengths of each slot in slot order, duplicate KEM material, slots_mac, the length of each secret key; then WRONG_RECIPIENT_KEY, TAMPERED_HEADER, TAMPERED_CIPHERTEXT, CONTENT_HASH_MISMATCH. Sealing: `hashes`, kem, recipients present, each recipient key in list order (length, small-order X25519 point, ML-KEM modulus check), then the content. Passphrase opening: the limits (each an integer from 1 to 2^32-1, else INVALID_PASSPHRASE_PARAMS), `hashes`, normalization, scheme, aead, alg, nonce, salt, parameter range, floors, ceiling, blob length (before the key derivation). Passphrase sealing: `hashes`, normalization, parameter range, floors, ceiling, content. A buffered function and its stream twin agree on every vector."
+    },
+    {
+      "vector_class": "Sealed-PoE: the content against the `hashes` map",
+      "area": "sealed-poe",
+      "files": [
+        "content-hashes.json"
+      ],
+      "kind": "mixed",
+      "notes": "hashes_vectors pin the judgement of the map alone, made by every function that takes one before any key work: every name (UNSUPPORTED_HASH_ALG), then every digest length (HASH_DIGEST_LENGTH_MISMATCH), then the empty map (ENC_REQUIRES_CONTENT_HASH); a map with blake2b-256 alone is accepted. content_vectors pin whether content is the one a map names: every digest present must match. Sealing content the map does not name is refused with the typed error CONTENT_HASH_MISMATCH and returns nothing. Opening returns the plaintext only when it is the content the map names; otherwise the outcome is the reason CONTENT_HASH_MISMATCH, without the plaintext. A verifier reports that reason as URI_INTEGRITY_MISMATCH."
+    },
+    {
+      "vector_class": "Sealed-PoE: resource bounds before any key work",
+      "area": "sealed-poe",
+      "files": [
+        "resource-bounds.json"
+      ],
+      "kind": "negative",
+      "notes": "The reference bounds of a recipient: at most 1024 slots (ENC_SLOTS_TOO_MANY), at most 65536 bytes of envelope (ENC_ENVELOPE_TOO_LARGE), and the Argon2id ceiling m = 2097152 KiB, t = 16, p = 8 (ENC_PASSPHRASE_PARAMS_EXCEED_POLICY). The size of an envelope is the length of the canonical CBOR encoding of the whole `enc` map, keys and length headers included, the same bytes a structural validator measures: 695 classical slots are 65469 bytes and fit, 696 are 65563 bytes and do not; 55 hybrid slots are 65376 bytes and fit, 56 are 66562 bytes and do not. The passphrase vectors pin that parameters above the limits are refused before any memory is allocated, that an opener may be given other limits (a missing one is the reference value, and a limit may lie below the registry floors, in which case every record exceeds it), and that sealing always enforces the reference ceiling."
+    },
+    {
+      "vector_class": "Sealed-PoE: how a stream ends",
+      "area": "sealed-poe",
+      "files": [
+        "stream-endings.json"
+      ],
+      "kind": "mixed",
+      "notes": "One content of two chunks (65536 and 100 bytes) sealed on both key paths, then altered, cut or extended. A stream opener hands out plaintext as it authenticates; that plaintext is tentative until the stream ends normally, which happens only when every chunk authenticated, the last one was sealed as the last, and the whole content matched every digest in `hashes`. Every other ending is an error carrying the pinned reason. expected_plaintext_released is the number of bytes handed out before the end: every chunk before the faulty one, and never the last chunk of a stream whose content does not match. The result does not depend on how the ciphertext is cut into reads, and a buffered opener reports the same reason with no plaintext. seal_vectors pin that sealing a stream under hashes it does not match fails with CONTENT_HASH_MISMATCH after the pinned number of ciphertext bytes, the last chunk held back."
+    },
+    {
+      "vector_class": "Sealed-PoE small-order X25519 points (hybrid slots / recipient keys)",
+      "area": "sealed-poe",
+      "files": [
+        "low-order-points.json"
+      ],
+      "kind": "mixed",
+      "notes": "X-Wing decapsulation is a total function: for every small-order encoding of the X25519 ciphertext half ss_X is 32 zero bytes and the pinned shared secret follows from the combiner, never an error. In an envelope such a slot is processed like any other: it does not stop the scan before an honest slot, on its own it is a plain non-match, and a slot the sender crafted that way for the recipient opens. A recipient public key whose X25519 half is a small-order point is refused before any slot is produced → INVALID_RECIPIENT_KEY."
+    },
+    {
       "vector_class": "Record canonical CBOR — maximal + mixed-signature positive records",
       "area": "poe-record",
       "files": [
@@ -320,6 +395,15 @@
       ],
       "kind": "encode-kat",
       "notes": "The maximal record exercises the full v1 wire surface (items with single-text-string URIs, merkle, a shape-valid sealed envelope, a single-byte-string sigs[0].cose_sign1, supersedes, tolerated extension keys); encode(decode(bytes)) == bytes. The mixed-signature record pins a path-1 (in-signature kid) entry and a path-2 (CIP-30 cose_key + address) entry in one signature list, in both orderings."
+    },
+    {
+      "vector_class": "Record encoder: a record is written only if the structural validator accepts its bytes",
+      "area": "poe-record",
+      "files": [
+        "encoder-check.json"
+      ],
+      "kind": "mixed",
+      "notes": "record_cbor_hex is the record handed to the encoder. The record encoder validates its own output as a public verifier with the reference resource bounds would: expected_cbor_hex is the result, equal to the input, or null when the encoder refuses with an error that carries the validator issues, whose error-severity codes are expected_error_codes. Information-severity issues refuse nothing. A record that names a critical extension is written only when the caller declares that extension (supported_critical_extensions). expected_body_cbor_hex and expected_body_error_codes pin the same for the signing-body encoder, which removes `sigs` first and therefore does not judge signature entries."
     },
     {
       "vector_class": "Merkle (rfc9162-sha256) — root + inclusion-proof + leaves-list KATs",
@@ -351,6 +435,15 @@
       "notes": "From a deterministic 4-leaf tree (leaf_i = SHA-256(byte i)) and a fixed Cardano anchor, certifying the leaf at index 2: the rfc9162-sha256 root, the bare IETF inclusion-proof CBOR ([tree_size, leaf_index, inclusion_path]), and the COSE / RFC 9162-aligned inclusion-certificate-proof CBOR map MUST all be byte-identical across implementations. The JSON certificate form is field/value-parity only (writer-dependent whitespace and key formatting) and is intentionally not byte-pinned here; the CBOR proof is the byte-exact anchor."
     },
     {
+      "vector_class": "Inclusion certificate (label-309-inclusion-certificate-v1): reading and recomputing a certificate file",
+      "area": "certificate",
+      "files": [
+        "inclusion-certificate-reading.json"
+      ],
+      "kind": "mixed",
+      "notes": "Each vector applies a patch to one base certificate. A certificate with a defect of its own is refused with the reason and the path of the first one, in the order format, anchor, merkle, items, claim, verification. Otherwise every item gets a verdict of its own, recomputed from its leaf, index and proof; the verdict stored in the file never decides. A null field is an absent one, numbers are read by value (309.0 is 309), hexadecimal is read in either case, and unknown fields are ignored."
+    },
+    {
       "vector_class": "Structural validator — negative / positive / role-dependent / resource-bound corpora",
       "area": "validator",
       "files": [
@@ -361,6 +454,33 @@
       ],
       "kind": "negative",
       "notes": "Each case pins cbor_hex input and the exact expected code sets the structural validator MUST emit: expected_error_codes (error severity), expected_info_codes (info severity), or expected_by_role (the dual-severity public vs recipient/strict dispositions of the unknown-envelope rule). validator_options, where present, names the assumed configuration (supportedCriticalExtensions, deployment-pinned resource bounds). Every Part A error code in the registry is exercised by at least one fixture across these files. Single source of truth for cross-language validator parity."
+    },
+    {
+      "vector_class": "Structural validator — full issue lists",
+      "area": "validator",
+      "files": [
+        "issue-lists.json"
+      ],
+      "kind": "mixed",
+      "notes": "Records with several defects. Each case pins cbor_hex input and expected_issues, the complete list of { path, code, severity } in the order the validator MUST report it: by path (numeric segments as numbers, text segments by their UTF-8 bytes, a path before its extensions), then by the position of the code in the registry. An entry of items, merkle or sigs, or an encryption envelope, that fails its shape is reported for its shape alone; every other part of the record is still checked."
+    },
+    {
+      "vector_class": "Structural validator: the judgement of one `sigs` entry",
+      "area": "validator",
+      "files": [
+        "signature-entries.json"
+      ],
+      "kind": "mixed",
+      "notes": "Each case pins a record body, whether it validates, and the complete ordered list of issues in the form of issue-lists.json. The order of the checks on one entry: an inline cose_key that carries a private key label is SIG_PRIVATE_KEY_LEAKED, whatever else is wrong with the entry (label -4 under every key type; by key type RSA -3 to -12, symmetric -1, algorithm key pair -2); the key must be a COSE_Key; cose_sign1 must decode as COSE_Sign1 and carry a null payload; a protected alg other than -8 and -19 is SIGNATURE_UNSUPPORTED (info) and the entry is judged on; under -8 and -19 an inline key must be an Ed25519 key; a 32-byte protected kid next to an inline key is SIG_ENTRY_KID_COSE_KEY_CONFLICT. An entry stops at its first error."
+    },
+    {
+      "vector_class": "URI — the CID profile of ipfs:// URIs",
+      "area": "uri",
+      "files": [
+        "cid-profile.json"
+      ],
+      "kind": "mixed",
+      "notes": "valid_cid_vectors pin the version, codec, multihash code and digest of each CID inside the profile. invalid_cid_vectors MUST be refused: characters of the other case, padding, spare characters, set trailing bits, varints not in their shortest form, codecs and multihashes outside the profile, and wrong lengths. uri_vectors pin the verdict on whole ipfs:// URIs; a CIDv0 takes no path."
     }
   ],
   "structural_parity_only": [

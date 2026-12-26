@@ -1,0 +1,2882 @@
+{
+  "version": 1,
+  "primitive": "label-309-inclusion-certificate-v1",
+  "description": "Reading and recomputing a certificate file. Each vector applies its patch, a list of set and remove steps, to a copy of base, or names the whole certificate. A certificate with a defect of its own is refused with the reason and the path of the first one, in the order format, anchor, merkle, items, claim, verification. Otherwise every item gets a verdict of its own; the verdict stored in the file never decides. A null field is an absent one, and numbers are read by value (309.0 is 309).",
+  "base": {
+    "format": "label-309-inclusion-certificate-v1",
+    "generated_at": "2024-06-16T12:00:00.000Z",
+    "anchor": {
+      "chain": "cardano",
+      "network": "mainnet",
+      "tx_hash": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      "metadata_label": 309,
+      "block_time": 1718539200,
+      "block_time_iso": "2024-06-16T12:00:00.000Z",
+      "block_height": 10452000,
+      "slot": 126972909,
+      "confirmations_at_generation": 40,
+      "explorer_urls": [
+        "https://explorer.example/tx/1"
+      ]
+    },
+    "merkle": {
+      "tree_alg": "rfc9162-sha256",
+      "root": "0dcc2b645c00dfa2338e1c7ac2c4b570beda5a476d58836e55e28bde55e6bee1",
+      "tree_size": 4,
+      "leaves_list_uri": "ar://AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "items": [
+      {
+        "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+        "leaf_alg": "sha2-256",
+        "index": 2,
+        "proof": [
+          "36e4970e7c84e559ed7290304c3c0672289a6918e7746d48397b0e122db7748f",
+          "604d540f09268b91672ab011394d5266ccd7d4484d0d109411a55848126a1b2c"
+        ],
+        "verified": true,
+        "label": "contract.pdf"
+      },
+      {
+        "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "index": 0,
+        "proof": [
+          "9d1843c1a24a654a39ff3448714bc9fe69da0170fa390b1ac67047377ba72f0e",
+          "22e77bd10c45b92713c2c3999e93334c6eb440905c65c1203a8361c2a91f0b83"
+        ],
+        "verified": true
+      }
+    ],
+    "claim": "Each listed hash was included in the tree.",
+    "verification": {
+      "method": "RFC 9162",
+      "independent_tools": [
+        "any RFC 9162 verifier"
+      ],
+      "requires_issuer_trust": false,
+      "time_asserted_by": "Cardano blockchain"
+    }
+  },
+  "vectors": [
+    {
+      "name": "untouched",
+      "patch": [],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "optional-fields-absent",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "block_height"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "slot"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "confirmations_at_generation"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "explorer_urls"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "merkle",
+            "leaves_list_uri"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "leaf_alg"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "label"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "generated_at"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "verification",
+            "independent_tools"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "verification",
+            "requires_issuer_trust"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "verification",
+            "method"
+          ]
+        },
+        {
+          "op": "remove",
+          "path": [
+            "verification",
+            "time_asserted_by"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "optional-fields-null",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_height"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "slot"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "confirmations_at_generation"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "explorer_urls"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "leaves_list_uri"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf_alg"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "label"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "generated_at"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "verification",
+            "independent_tools"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "verification",
+            "requires_issuer_trust"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "verification",
+            "method"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "verification",
+            "time_asserted_by"
+          ],
+          "value": null
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-fields",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "x"
+          ],
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "x"
+          ],
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "x"
+          ],
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "x"
+          ],
+          "value": null
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "integral-numbers-with-a-fraction-part",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": 1718539200.0
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "metadata_label"
+          ],
+          "value": 309.0
+        },
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": 4.0
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": 2.0
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "upper-case-hex",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "0DCC2B645C00DFA2338E1C7AC2C4B570BEDA5A476D58836E55E28BDE55E6BEE1"
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "DBC1B4C900FFE48D575B5DA5C638040125F65DB0FE3E24494B76EA986457D986"
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "36E4970E7C84E559ED7290304C3C0672289A6918E7746D48397B0E122DB7748F",
+            "604D540F09268B91672AB011394D5266CCD7D4484D0D109411A55848126A1B2C"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "DBC1B4C900FFE48D575B5DA5C638040125F65DB0FE3E24494B76EA986457D986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "stored-verdict-false-is-not-trusted",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ],
+          "value": false
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "stored-error-does-not-decide",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ],
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "error"
+          ],
+          "value": "leaf not found"
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "block-time-zero",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ],
+          "value": "1970-01-01T00:00:00.000Z"
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "last-second-of-the-year-9999",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": 253402300799
+        },
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ],
+          "value": "9999-12-31T23:59:59.000Z"
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": true
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "certificate-is-null",
+      "certificate": null,
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "NOT_AN_OBJECT",
+          "path": []
+        }
+      }
+    },
+    {
+      "name": "certificate-is-array",
+      "certificate": [],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "NOT_AN_OBJECT",
+          "path": []
+        }
+      }
+    },
+    {
+      "name": "certificate-is-text",
+      "certificate": "x",
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "NOT_AN_OBJECT",
+          "path": []
+        }
+      }
+    },
+    {
+      "name": "certificate-is-number",
+      "certificate": 1,
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "NOT_AN_OBJECT",
+          "path": []
+        }
+      }
+    },
+    {
+      "name": "no-format",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "format"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "format"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-anchor",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-chain",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "chain"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-network",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "network"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "network"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-tx-hash",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-metadata-label",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "metadata_label"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "metadata_label"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-block-time",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-block-time-iso",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-merkle",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "merkle"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "merkle"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-tree-alg",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "merkle",
+            "tree_alg"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "merkle",
+            "tree_alg"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-root",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-tree-size",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-items",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-leaf",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-index",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "index"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items",
+            0,
+            "index"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-proof",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-verified",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-claim",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "claim"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "claim"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-verification",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "verification"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "verification"
+          ]
+        }
+      }
+    },
+    {
+      "name": "null-is-absent",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ],
+          "value": null
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "second-item-without-a-leaf",
+      "patch": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            1,
+            "leaf"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "items",
+            1,
+            "leaf"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-format",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "format"
+          ],
+          "value": "label-309-inclusion-certificate-v2"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "UNSUPPORTED_FORMAT",
+          "path": [
+            "format"
+          ]
+        }
+      }
+    },
+    {
+      "name": "format-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "format"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "format"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-tree-algorithm",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_alg"
+          ],
+          "value": "rfc9162-sha512"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "UNSUPPORTED_TREE_ALG",
+          "path": [
+            "merkle",
+            "tree_alg"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-chain",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "chain"
+          ],
+          "value": "bitcoin"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "UNSUPPORTED_ANCHOR",
+          "path": [
+            "anchor",
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-metadata-label",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "metadata_label"
+          ],
+          "value": 674
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "UNSUPPORTED_ANCHOR",
+          "path": [
+            "anchor",
+            "metadata_label"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-items",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items"
+          ],
+          "value": []
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "NO_ITEMS",
+          "path": [
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "items-is-an-object",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items"
+          ],
+          "value": {}
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "item-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0
+          ],
+          "value": 5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "anchor-is-an-array",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor"
+          ],
+          "value": []
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor"
+          ]
+        }
+      }
+    },
+    {
+      "name": "index-is-fractional",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": 2.5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "index"
+          ]
+        }
+      }
+    },
+    {
+      "name": "index-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": "2"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "index"
+          ]
+        }
+      }
+    },
+    {
+      "name": "index-is-boolean",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": true
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "index"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tree-size-zero",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tree-size-above-32-bits",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": 4294967296
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tree-size-negative",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": -1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tree-size-fractional",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": 4.5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tree-size-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": "4"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "tree_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-odd-length",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "abc"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-short",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "ababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-white-space",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": " 0dcc2b645c00dfa2338e1c7ac2c4b570beda5a476d58836e55e28bde55e6bee"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-no-hex",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-prefix",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "0xcc2b645c00dfa2338e1c7ac2c4b570beda5a476d58836e55e28bde55e6bee1"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": 5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "merkle",
+            "root"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tx-hash-upper-case",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ],
+          "value": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tx-hash-short",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ],
+          "value": "ababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tx-hash-line-break",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ],
+          "value": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789\n"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-negative",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": -1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-year-10000",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": 253402300800
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": "1718539200"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-fractional",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": 1.5
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-boolean",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time"
+          ],
+          "value": true
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-iso-of-another-second",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ],
+          "value": "2024-06-16T12:00:01.000Z"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-iso-without-milliseconds",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ],
+          "value": "2024-06-16T12:00:00Z"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ]
+        }
+      }
+    },
+    {
+      "name": "block-time-iso-with-an-offset",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ],
+          "value": "2024-06-16T14:00:00.000+02:00"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "block_time_iso"
+          ]
+        }
+      }
+    },
+    {
+      "name": "slot-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "slot"
+          ],
+          "value": "1"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "slot"
+          ]
+        }
+      }
+    },
+    {
+      "name": "explorer-urls-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "explorer_urls"
+          ],
+          "value": "https://explorer.example"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "explorer_urls"
+          ]
+        }
+      }
+    },
+    {
+      "name": "explorer-url-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "explorer_urls"
+          ],
+          "value": [
+            1
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "explorer_urls",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "label-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "label"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "label"
+          ]
+        }
+      }
+    },
+    {
+      "name": "error-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "error"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "name": "verified-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ],
+          "value": "true"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ]
+        }
+      }
+    },
+    {
+      "name": "proof-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": "ab"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ]
+        }
+      }
+    },
+    {
+      "name": "leaf-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ]
+        }
+      }
+    },
+    {
+      "name": "network-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "anchor",
+            "network"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "anchor",
+            "network"
+          ]
+        }
+      }
+    },
+    {
+      "name": "claim-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "claim"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "claim"
+          ]
+        }
+      }
+    },
+    {
+      "name": "generated-at-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "generated_at"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "generated_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "verification-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "verification"
+          ],
+          "value": "x"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "verification"
+          ]
+        }
+      }
+    },
+    {
+      "name": "requires-issuer-trust-is-text",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "verification",
+            "requires_issuer_trust"
+          ],
+          "value": "no"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "verification",
+            "requires_issuer_trust"
+          ]
+        }
+      }
+    },
+    {
+      "name": "proof-element-is-a-number",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            1,
+            2
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "INVALID_FIELD",
+          "path": [
+            "items",
+            0,
+            "proof",
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "first-of-several-defects",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "claim"
+          ],
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "zz"
+        },
+        {
+          "op": "remove",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "MISSING_FIELD",
+          "path": [
+            "anchor",
+            "tx_hash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "format-is-read-first",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "format"
+          ],
+          "value": "x"
+        },
+        {
+          "op": "remove",
+          "path": [
+            "anchor"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "rejection": {
+          "reason": "UNSUPPORTED_FORMAT",
+          "path": [
+            "format"
+          ]
+        }
+      }
+    },
+    {
+      "name": "index-at-the-tree-size",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": 4
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 4,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "INDEX_OUT_OF_RANGE"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "index-negative",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": -1
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": -1,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "INDEX_OUT_OF_RANGE"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "index-plus-2-32",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": 4294967298
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 4294967298,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "INDEX_OUT_OF_RANGE"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "index-of-another-leaf",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": 3
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 3,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "leaf-is-no-hex",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "verified": false,
+            "reason": "INVALID_LEAF"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "leaf-is-short",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "ab"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "ab",
+            "verified": false,
+            "reason": "INVALID_LEAF"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-element-is-no-hex",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "604d540f09268b91672ab011394d5266ccd7d4484d0d109411a55848126a1b2c"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "INVALID_PROOF"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-element-is-short",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "ab",
+            "604d540f09268b91672ab011394d5266ccd7d4484d0d109411a55848126a1b2c"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "INVALID_PROOF"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-too-short",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "36e4970e7c84e559ed7290304c3c0672289a6918e7746d48397b0e122db7748f"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-too-long",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "36e4970e7c84e559ed7290304c3c0672289a6918e7746d48397b0e122db7748f",
+            "604d540f09268b91672ab011394d5266ccd7d4484d0d109411a55848126a1b2c",
+            "0dcc2b645c00dfa2338e1c7ac2c4b570beda5a476d58836e55e28bde55e6bee1"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-empty",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": []
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "proof-in-the-other-order",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": [
+            "604d540f09268b91672ab011394d5266ccd7d4484d0d109411a55848126a1b2c",
+            "36e4970e7c84e559ed7290304c3c0672289a6918e7746d48397b0e122db7748f"
+          ]
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "another-root",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          }
+        ]
+      }
+    },
+    {
+      "name": "another-leaf",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": 2,
+            "leaf": "0000000000000000000000000000000000000000000000000000000000000000",
+            "verified": false,
+            "reason": "ROOT_MISMATCH"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "recorded-miss",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": -1
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ],
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "error"
+          ],
+          "value": "leaf not found in the committed leaf set"
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": -1,
+            "leaf": "0000000000000000000000000000000000000000000000000000000000000000",
+            "verified": false,
+            "reason": "NOT_IN_TREE"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "recorded-miss-without-an-error",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "leaf"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "index"
+          ],
+          "value": -1
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "proof"
+          ],
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "verified"
+          ],
+          "value": false
+        }
+      ],
+      "expected": {
+        "ok": false,
+        "items": [
+          {
+            "index": -1,
+            "leaf": "0000000000000000000000000000000000000000000000000000000000000000",
+            "verified": false,
+            "reason": "INDEX_OUT_OF_RANGE"
+          },
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-proof-of-the-only-leaf",
+      "patch": [
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "tree_size"
+          ],
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": [
+            "merkle",
+            "root"
+          ],
+          "value": "d9de27625445003d8a9739a851e3ff8d41c0683630b4d63a88327a6aaa37c409"
+        },
+        {
+          "op": "set",
+          "path": [
+            "items"
+          ],
+          "value": [
+            {
+              "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+              "index": 0,
+              "proof": [],
+              "verified": false,
+              "error": "x"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "ok": true,
+        "items": [
+          {
+            "index": 0,
+            "leaf": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "verified": true
+          }
+        ]
+      }
+    }
+  ]
+}

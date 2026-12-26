@@ -16,6 +16,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > (CIP lifecycle status: Proposed). Acceptance records the milestone; it is not a
 > release and does not change the wire format, so it carries no version bump.
 
+## [Unreleased]
+
+### Added
+
+- `conformance/cardano/tx-envelope-encodings.json`: whole transactions in the encodings the ledger accepts outside the record (indefinite lengths, deeply nested Plutus data, integers above 2^53), with the exact spans a verifier must find.
+- `conformance/cbor/canonical-decode-negative.json`: 21 vectors for integers and lengths that are not in their shortest form, semantic tags, trailing bytes, and reserved additional information, and 8 more for text that is not valid UTF-8 or starts with a byte-order mark and for map keys sorted by length.
+- `conformance/cbor/canonical-reencode.json`: items that must keep their bytes when decoded and encoded again, among them maps whose keys some languages merge or reorder.
+- `conformance/cose/header-forms.json`: which encodings and labels of the two COSE header maps a verifier reads.
+- `conformance/sealed-poe/low-order-points.json`: small-order X25519 points in hybrid slots, which decapsulate to a pinned secret and never abort the scan, and in recipient keys, which are refused at seal time.
+- `conformance/uri/cid-profile.json`: CIDs inside and outside the closed profile of `ipfs://` URIs, and whole URIs with and without a path.
+- `conformance/validator/issue-lists.json`: records with several defects, each with the complete list of issues in the order a validator reports them.
+- `conformance/carriage`, `conformance/merkle/leaves-list-negative.json`, `conformance/validator/validator-negative.json`: chunk arrays with several defects, leaves-list documents outside the closed map, and records with null fields, repeated defects, and names that look like registered ones.
+
 ## [0.10.0] - 2026-07-05
 
 ### Changed

@@ -106,7 +106,7 @@ def make_gateway_stub(
     content: dict[str, bytes] | None = None,
 ) -> FetchOutbound:
     def json_response(value: object) -> FetchOutboundResult:
-        return FetchOutboundResult(status=200, bytes=json.dumps(value).encode(), duration_ms=1)
+        return FetchOutboundResult(status=200, body=json.dumps(value).encode())
 
     async def stub(url: str, opts: FetchOutboundOptions) -> FetchOutboundResult:
         if url == f"{CARDANO_GATEWAY}/tx_cbor":
@@ -116,15 +116,18 @@ def make_gateway_stub(
                 [
                     {
                         "tx_hash": tx_hash,
-                        "num_confirmations": confirmations,
                         "tx_timestamp": 1_700_000_000,
                         "absolute_slot": 99,
+                        "block_height": 1000,
                     }
                 ]
             )
+        if url == f"{CARDANO_GATEWAY}/tip":
+            # The tip block has depth 1.
+            return json_response([{"block_height": 1000 + confirmations - 1}])
         if content is not None and url in content:
-            return FetchOutboundResult(status=200, bytes=content[url], duration_ms=1)
-        return FetchOutboundResult(status=404, bytes=b"", duration_ms=1)
+            return FetchOutboundResult(status=200, body=content[url])
+        return FetchOutboundResult(status=404, body=b"")
 
     return stub
 

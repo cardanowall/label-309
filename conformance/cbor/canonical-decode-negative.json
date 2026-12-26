@@ -92,6 +92,151 @@
       "name": "unassigned-simple-value-0",
       "cbor_hex": "e0",
       "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-uint-1-byte",
+      "cbor_hex": "1801",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-uint-2-bytes",
+      "cbor_hex": "190018",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-uint-4-bytes",
+      "cbor_hex": "1a00000100",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-uint-8-bytes",
+      "cbor_hex": "1b0000000000010000",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-nint",
+      "cbor_hex": "3800",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-bytestring-length",
+      "cbor_hex": "5801aa",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-textstring-length",
+      "cbor_hex": "780161",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-array-length",
+      "cbor_hex": "980101",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-map-length",
+      "cbor_hex": "b801616101",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "non-minimal-map-value",
+      "cbor_hex": "a161611801",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "reserved-additional-info-28",
+      "cbor_hex": "1c",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "trailing-byte-after-item",
+      "cbor_hex": "0000",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "trailing-bytes-after-map",
+      "cbor_hex": "a1616101f6",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-epoch-time",
+      "cbor_hex": "c100",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-positive-bignum",
+      "cbor_hex": "c24101",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-negative-bignum",
+      "cbor_hex": "c34101",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-as-map-value",
+      "cbor_hex": "a16161c100",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-as-map-key",
+      "cbor_hex": "a1c16001",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-shared-value-28",
+      "cbor_hex": "d81c80",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-shared-reference-29",
+      "cbor_hex": "82d81c80d81d00",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "tag-self-described-cbor",
+      "cbor_hex": "d9d9f700",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "map-keys-length-first-order",
+      "cbor_hex": "a22000181800",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-leading-bom",
+      "cbor_hex": "64efbbbf61",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "map-key-leading-bom",
+      "cbor_hex": "a164efbbbf6101",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-invalid-utf8-lone-ff",
+      "cbor_hex": "61ff",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-invalid-utf8-overlong",
+      "cbor_hex": "62c080",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-invalid-utf8-surrogate",
+      "cbor_hex": "63eda080",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-invalid-utf8-above-10ffff",
+      "cbor_hex": "64f4908080",
+      "expected_error_code": "MALFORMED_CBOR"
+    },
+    {
+      "name": "text-invalid-utf8-truncated",
+      "cbor_hex": "61c3",
+      "expected_error_code": "MALFORMED_CBOR"
     }
   ]
 }

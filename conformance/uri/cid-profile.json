@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "primitive": "ipfs-cid-profile",
+  "source": "Label 309 CID profile",
+  "valid_cid_vectors": [
+    {
+      "name": "v0",
+      "cid": "QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG9",
+      "version": 0,
+      "codec": 112,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base32-lower-raw-sha2-256",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base32-lower-raw-blake2b-256",
+      "cid": "bafk2bzacebu6llpcwvqubf7qe7usiltvgmzajf74tb4mgaghkpcobuhal7wr2",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 45600,
+      "digest_hex": "69e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d"
+    },
+    {
+      "name": "v1-base32-upper-raw-sha2-256",
+      "cid": "BAFKREIC2HIUAY76OPAMGIPOXA6VNRU4QOL25HKJJDRGMVYCUPCOFJFLTQI",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base32-upper-raw-blake2b-256",
+      "cid": "BAFK2BZACEBU6LLPCWVQUBF7QE7USILTVGMZAJF74TB4MGAGHKPCOBUHAL7WR2",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 45600,
+      "digest_hex": "69e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d"
+    },
+    {
+      "name": "v1-base16-lower-raw-sha2-256",
+      "cid": "f015512205a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base16-lower-raw-blake2b-256",
+      "cid": "f0155a0e4022069e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 45600,
+      "digest_hex": "69e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d"
+    },
+    {
+      "name": "v1-base16-upper-raw-sha2-256",
+      "cid": "F015512205A3A280C7FCE7818643DD707AAD8D39072F5D3A9291C4CCAE054789C54957382",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base16-upper-raw-blake2b-256",
+      "cid": "F0155A0E4022069E5ADE2B5614097F027E9242E7533320497FC9878C300C753C4E0D0E05FED1D",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 45600,
+      "digest_hex": "69e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d"
+    },
+    {
+      "name": "v1-base58btc-raw-sha2-256",
+      "cid": "zb2rhciVKWQ4yuEK7WhnFPjQquYN9vhFNmQCziJ91R2yxqQTs",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-base58btc-raw-blake2b-256",
+      "cid": "zCT5htke4yMHGyvqcwRQQHRzQQ2MyND8ePmPQboFQsV9v84eSdjr",
+      "version": 1,
+      "codec": 85,
+      "multihash_code": 45600,
+      "digest_hex": "69e5ade2b5614097f027e9242e7533320497fc9878c300c753c4e0d0e05fed1d"
+    },
+    {
+      "name": "v1-dag-pb",
+      "cid": "bafybeic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "version": 1,
+      "codec": 112,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    },
+    {
+      "name": "v1-dag-cbor",
+      "cid": "bafyreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "version": 1,
+      "codec": 113,
+      "multihash_code": 18,
+      "digest_hex": "5a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382"
+    }
+  ],
+  "invalid_cid_vectors": [
+    {
+      "name": "empty",
+      "cid": "",
+      "why": "no CID at all"
+    },
+    {
+      "name": "prefix-only",
+      "cid": "b",
+      "why": "a multibase prefix with no body"
+    },
+    {
+      "name": "v0-one-character-short",
+      "cid": "QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG",
+      "why": "CIDv0 is exactly 46 characters"
+    },
+    {
+      "name": "v0-one-character-long",
+      "cid": "QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG91",
+      "why": "CIDv0 is exactly 46 characters"
+    },
+    {
+      "name": "v0-invalid-base58-character",
+      "cid": "QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG0",
+      "why": "0 is not in the base58btc alphabet"
+    },
+    {
+      "name": "v0-other-multihash",
+      "cid": "Qmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "why": "46 characters that do not decode to a sha2-256 multihash"
+    },
+    {
+      "name": "v0-in-multibase",
+      "cid": "zQmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG9",
+      "why": "a CIDv0 has no multibase form"
+    },
+    {
+      "name": "v1-base64",
+      "cid": "mAVUSIFo6KAx/zngYZD3XB6rY05By9dOpKRxMyuBUeJxUlXOC",
+      "why": "multibase m is outside the profile"
+    },
+    {
+      "name": "v1-base32hex",
+      "cid": "v05ah482q78k0ovuef0c68fen0uldhksgebqt7a993h6clo2kf2e595bjg8",
+      "why": "multibase v is outside the profile"
+    },
+    {
+      "name": "v1-base32-padded",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi======",
+      "why": "multibase b is unpadded"
+    },
+    {
+      "name": "v1-base32-mixed-case",
+      "cid": "bafkreic2hIUAY76OPAMGIPOXA6VNRU4QOL25HKJJDRGMVYCUPCOFJFLTQI",
+      "why": "the prefix fixes the case of the body"
+    },
+    {
+      "name": "v1-base32-upper-body-under-lower-prefix",
+      "cid": "bAFKREIC2HIUAY76OPAMGIPOXA6VNRU4QOL25HKJJDRGMVYCUPCOFJFLTQI",
+      "why": "the prefix fixes the case of the body"
+    },
+    {
+      "name": "v1-base32-lower-body-under-upper-prefix",
+      "cid": "Bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "the prefix fixes the case of the body"
+    },
+    {
+      "name": "v1-base16-upper-body-under-lower-prefix",
+      "cid": "f015512205A3A280C7FCE7818643DD707AAD8D39072F5D3A9291C4CCAE054789C54957382",
+      "why": "the prefix fixes the case of the body"
+    },
+    {
+      "name": "v1-base16-lower-body-under-upper-prefix",
+      "cid": "F015512205a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c54957382",
+      "why": "the prefix fixes the case of the body"
+    },
+    {
+      "name": "v1-base32-nonzero-trailing-bits",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqj",
+      "why": "the 2 bits after the last byte must be zero"
+    },
+    {
+      "name": "v1-base32-extra-character",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqia",
+      "why": "a base32 length no byte string encodes to"
+    },
+    {
+      "name": "v1-base16-odd-length",
+      "cid": "f015512205a3a280c7fce7818643dd707aad8d39072f5d3a9291c4ccae054789c549573820",
+      "why": "a base16 body has an even length"
+    },
+    {
+      "name": "v1-base58-leading-one",
+      "cid": "z1b2rhciVKWQ4yuEK7WhnFPjQquYN9vhFNmQCziJ91R2yxqQTs",
+      "why": "a leading zero byte in front of the version"
+    },
+    {
+      "name": "v1-version-0",
+      "cid": "babkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "version 0 has no multibase form"
+    },
+    {
+      "name": "v1-version-2",
+      "cid": "bajkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "version 2 is not defined"
+    },
+    {
+      "name": "v1-codec-git-raw",
+      "cid": "baf4beic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "the codec is outside the profile"
+    },
+    {
+      "name": "v1-codec-libp2p-key",
+      "cid": "bafzbeic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "the codec is outside the profile"
+    },
+    {
+      "name": "v1-multihash-identity",
+      "cid": "bafkqaidypb4hq6dypb4hq6dypb4hq6dypb4hq6dypb4hq6dypb4hq6dypa",
+      "why": "the multihash is outside the profile"
+    },
+    {
+      "name": "v1-multihash-sha2-512",
+      "cid": "bafkrgqgcpchuupe56dhzce4n5fk6zu7k7ltf7az5yrb6qaurcr3zam5earr2nb2cziztofqt2l4c7sakjrwqm33ejsdbxve7otdmvk24aqz2i",
+      "why": "the multihash is outside the profile"
+    },
+    {
+      "name": "v1-multihash-blake2b-256-truncated-code",
+      "cid": "bafk2azbanhs23yvvmfajp4bh5esc45jtgicjp7eypdbqbr2tytqnbyc75uoq",
+      "why": "the multihash is outside the profile"
+    },
+    {
+      "name": "v1-digest-short",
+      "cid": "bafkreh22hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjflt",
+      "why": "the digest is 32 bytes"
+    },
+    {
+      "name": "v1-digest-long",
+      "cid": "bafkreik2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqiaa",
+      "why": "the digest is 32 bytes"
+    },
+    {
+      "name": "v1-digest-shorter-than-its-length",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjflt",
+      "why": "the CID ends inside the digest"
+    },
+    {
+      "name": "v1-trailing-byte",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqiaa",
+      "why": "a byte after the digest"
+    },
+    {
+      "name": "v1-truncated-after-version",
+      "cid": "bae",
+      "why": "the CID ends before the codec"
+    },
+    {
+      "name": "v1-truncated-multihash-code",
+      "cid": "bafk2bza",
+      "why": "the CID ends inside a varint"
+    },
+    {
+      "name": "v1-non-minimal-version",
+      "cid": "bqeafkerali5cqdd7zz4bqzb524d2vwgtsbzplu5jfeoezsxakr4jyvevooba",
+      "why": "a varint in more bytes than it needs"
+    },
+    {
+      "name": "v1-non-minimal-codec",
+      "cid": "bahkqaerali5cqdd7zz4bqzb524d2vwgtsbzplu5jfeoezsxakr4jyvevooba",
+      "why": "a varint in more bytes than it needs"
+    },
+    {
+      "name": "v1-non-minimal-multihash-code",
+      "cid": "bafkzeabali5cqdd7zz4bqzb524d2vwgtsbzplu5jfeoezsxakr4jyvevooba",
+      "why": "a varint in more bytes than it needs"
+    },
+    {
+      "name": "v1-non-minimal-digest-length",
+      "cid": "bafkrfiaali5cqdd7zz4bqzb524d2vwgtsbzplu5jfeoezsxakr4jyvevooba",
+      "why": "a varint in more bytes than it needs"
+    },
+    {
+      "name": "v1-unterminated-varint",
+      "cid": "bah7777777777777777777777777777777777777777777777777777777777777774",
+      "why": "a varint that never ends"
+    },
+    {
+      "name": "leading-space",
+      "cid": " bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "whitespace is not part of a CID"
+    },
+    {
+      "name": "trailing-line-break",
+      "cid": "bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi\n",
+      "why": "whitespace is not part of a CID"
+    },
+    {
+      "name": "leading-byte-order-mark",
+      "cid": "\ufeffbafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "the first character is not a multibase prefix"
+    },
+    {
+      "name": "non-ascii-first-character",
+      "cid": "\u0431afkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "why": "a Cyrillic letter that looks like a prefix"
+    },
+    {
+      "name": "non-ascii-astral-body",
+      "cid": "b\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "why": "characters outside the alphabet"
+    },
+    {
+      "name": "non-ascii-digit",
+      "cid": "f\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661\u0661",
+      "why": "a digit in another script is not a base16 digit"
+    },
+    {
+      "name": "kelvin-sign",
+      "cid": "F015512205A3A280C7FCE7818643DD707AAD8D39072F5D3A9291C4CCAE054789C5495738\u212a",
+      "why": "a character that case folding maps into ASCII"
+    }
+  ],
+  "uri_vectors": [
+    {
+      "name": "v1",
+      "uri": "ipfs://bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "valid": true
+    },
+    {
+      "name": "v0",
+      "uri": "ipfs://QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG9",
+      "valid": true
+    },
+    {
+      "name": "v1-with-path",
+      "uri": "ipfs://bafybeic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi/release/file.bin",
+      "valid": true
+    },
+    {
+      "name": "scheme-in-upper-case",
+      "uri": "IPFS://bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "valid": true
+    },
+    {
+      "name": "v0-with-path",
+      "uri": "ipfs://QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG9/release/file.bin",
+      "valid": false,
+      "why": "the profile gives CIDv0 no path"
+    },
+    {
+      "name": "v0-with-trailing-slash",
+      "uri": "ipfs://QmUQrqTBq8eDMvf9o9dSiwX5btDCXtSfJDvDqLXTDgsEG9/",
+      "valid": false,
+      "why": "the profile gives CIDv0 no path"
+    },
+    {
+      "name": "query",
+      "uri": "ipfs://bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi?x=1",
+      "valid": false,
+      "why": "a query is not part of the CID"
+    },
+    {
+      "name": "fragment",
+      "uri": "ipfs://bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi#x",
+      "valid": false,
+      "why": "a URI in a record carries no fragment"
+    },
+    {
+      "name": "empty-authority",
+      "uri": "ipfs:///bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "valid": false,
+      "why": "the CID comes first"
+    },
+    {
+      "name": "gateway-form",
+      "uri": "ipfs://ipfs/bafkreic2hiuay76opamgipoxa6vnru4qol25hkjjdrgmvycupcofjfltqi",
+      "valid": false,
+      "why": "the CID comes first"
+    }
+  ]
+}

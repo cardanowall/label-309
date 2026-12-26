@@ -103,7 +103,7 @@ function buildBoundTx(recordBody: Uint8Array): { txHash: string; txCbor: Uint8Ar
 // ── Injected fetchOutbound ───────────────────────────────────────────────────
 
 function jsonResponse(value: unknown): FetchOutboundResult {
-  return { status: 200, bytes: enc.encode(JSON.stringify(value)), durationMs: 1 };
+  return { status: 200, body: enc.encode(JSON.stringify(value)) };
 }
 
 function makeGatewayStub(args: {
@@ -120,15 +120,19 @@ function makeGatewayStub(args: {
       return jsonResponse([
         {
           tx_hash: args.txHash,
-          num_confirmations: args.confirmations,
           tx_timestamp: 1_700_000_000,
           absolute_slot: 99,
+          block_height: 1000,
         },
       ]);
     }
+    if (url === `${CARDANO_GATEWAY}/tip`) {
+      // The tip block has depth 1.
+      return jsonResponse([{ block_height: 1000 + args.confirmations - 1 }]);
+    }
     const served = args.content?.[url];
-    if (served !== undefined) return { status: 200, bytes: served, durationMs: 1 };
-    return { status: 404, bytes: new Uint8Array(0), durationMs: 1 };
+    if (served !== undefined) return { status: 200, body: served };
+    return { status: 404, body: new Uint8Array(0) };
   };
 }
 

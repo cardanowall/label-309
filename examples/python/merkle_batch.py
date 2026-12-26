@@ -38,7 +38,7 @@ from cardanowall.merkle import (
     merkle_sha2_256_root,
     merkle_sha2_256_verify_inclusion,
 )
-from cardanowall.verifier import BlockInfo, VerifyRecordInput, verify_record_bytes
+from cardanowall.verifier import VerifyResolvedInput, verify_resolved
 
 failures = 0
 
@@ -115,11 +115,14 @@ async def main() -> None:
     # actually checked (document validated + root recomputed). Had the
     # commitment carried ``uris[]``, the verifier would fetch the document
     # from there instead.
-    report = await verify_record_bytes(
-        encode_poe_record(record),
-        BlockInfo(confirmation_depth=20, block_time=1_700_000_000),
-        VerifyRecordInput(merkle_leaves={0: leaves_list_bytes}),
-        tx_hash="22" * 32,
+    report = await verify_resolved(
+        VerifyResolvedInput(
+            tx_hash="22" * 32,
+            metadata_cbor=encode_poe_record(record),
+            confirmation_depth=20,
+            block_time=1_700_000_000,
+            merkle_leaves={0: leaves_list_bytes},
+        )
     )
     check("verdict valid", report.verdict == "valid" and report.exit_code == 0)
     check("one per-commitment report entry", len(report.merkle) == 1)
@@ -130,11 +133,14 @@ async def main() -> None:
     wrong_list = encode_leaves_list(
         leaves=reversed_leaves, root=merkle_sha2_256_root(reversed_leaves)
     )
-    mismatch = await verify_record_bytes(
-        encode_poe_record(record),
-        BlockInfo(confirmation_depth=20, block_time=1_700_000_000),
-        VerifyRecordInput(merkle_leaves={0: wrong_list}),
-        tx_hash="22" * 32,
+    mismatch = await verify_resolved(
+        VerifyResolvedInput(
+            tx_hash="22" * 32,
+            metadata_cbor=encode_poe_record(record),
+            confirmation_depth=20,
+            block_time=1_700_000_000,
+            merkle_leaves={0: wrong_list},
+        )
     )
     check(
         "root mismatch → verdict failed with MERKLE_ROOT_MISMATCH",

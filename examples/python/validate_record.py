@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from cardanowall import validate_poe_record
+from cardanowall import Argon2idParams, validate_poe_record
 
 failures = 0
 
@@ -89,7 +89,7 @@ def to_options(vector: dict[str, Any]) -> dict[str, Any]:
     if "maxEncEnvelopeBytes" in fixture:
         options["max_enc_envelope_bytes"] = fixture["maxEncEnvelopeBytes"]
     if "passphraseParamsCeiling" in fixture:
-        options["passphrase_params_ceiling"] = fixture["passphraseParamsCeiling"]
+        options["passphrase_params_ceiling"] = Argon2idParams(**fixture["passphraseParamsCeiling"])
     return options
 
 

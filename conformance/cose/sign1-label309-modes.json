@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "primitive": "cose-sign1-label309-modes",
+  "source": "Label 309 record signatures in the two forms of Sig_structure[3]: the to-sign bytes themselves, and their Blake2b-224 digest when the unprotected header carries the text key \"hashed\" with the boolean true (CIP-8)",
+  "description": "to_sign = utf8(\"cardano-poe-record-sig-v1\") || record_body_cbor. Sig_structure = [\"Signature1\", protected, h'', payload] with payload = to_sign, or Blake2b-224(to_sign) under \"hashed\": true. A helper that builds a record signature reads the header it is given and signs the structure of that form, so what it produces always verifies; a verifier reads the header it receives. build_vectors: sign with the seed under the given headers and reproduce the structure, the signature and the COSE_Sign1 bytes. verify_vectors: verify message_hex against the detached record body.",
+  "build_vectors": [
+    {
+      "name": "plain-no-flag",
+      "note": "No \"hashed\" key: the payload is to_sign.",
+      "signer_secret_key_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+      "signer_public_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+      "protected_header_int_int_pairs": [
+        [
+          1,
+          -8
+        ]
+      ],
+      "protected_header_int_bytes_pairs": [
+        [
+          4,
+          "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        ]
+      ],
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "unprotected_header_text_bool_pairs": [],
+      "expected_sig_structure_hex": "846a5369676e6174757265315826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873740585863617264616e6f2d706f652d7265636f72642d7369672d7631a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_signature_hex": "c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c",
+      "expected_cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a0f65840c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c"
+    },
+    {
+      "name": "hashed-true",
+      "note": "\"hashed\": true: the payload is the 28-byte digest of to_sign.",
+      "signer_secret_key_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+      "signer_public_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+      "protected_header_int_int_pairs": [
+        [
+          1,
+          -8
+        ]
+      ],
+      "protected_header_int_bytes_pairs": [
+        [
+          4,
+          "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        ]
+      ],
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "unprotected_header_text_bool_pairs": [
+        [
+          "hashed",
+          true
+        ]
+      ],
+      "expected_sig_structure_hex": "846a5369676e6174757265315826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873740581cb4c60daa09dc09443ff19f100b985e0ea5a81408b9db28bf56e38b2f",
+      "expected_signature_hex": "1648ff0844076a7173afa616529d69a59cb5288261473d7601dd7ac42b8686fdb6b68b8c92e8901b4b0f4ba7a647ac92502ec9bb2829ec652ab6c35f6bf5640e",
+      "expected_cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f5f658401648ff0844076a7173afa616529d69a59cb5288261473d7601dd7ac42b8686fdb6b68b8c92e8901b4b0f4ba7a647ac92502ec9bb2829ec652ab6c35f6bf5640e"
+    },
+    {
+      "name": "hashed-false",
+      "note": "\"hashed\": false is the plain form: only the boolean true selects the digest.",
+      "signer_secret_key_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+      "signer_public_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+      "protected_header_int_int_pairs": [
+        [
+          1,
+          -8
+        ]
+      ],
+      "protected_header_int_bytes_pairs": [
+        [
+          4,
+          "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        ]
+      ],
+      "record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "unprotected_header_text_bool_pairs": [
+        [
+          "hashed",
+          false
+        ]
+      ],
+      "expected_sig_structure_hex": "846a5369676e6174757265315826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c977873740585863617264616e6f2d706f652d7265636f72642d7369672d7631a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_signature_hex": "c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c",
+      "expected_cose_sign1_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f4f65840c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c"
+    }
+  ],
+  "verify_vectors": [
+    {
+      "name": "plain-verifies",
+      "note": "The plain-no-flag signature.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a0f65840c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      }
+    },
+    {
+      "name": "hashed-verifies",
+      "note": "The hashed-true signature.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f5f658401648ff0844076a7173afa616529d69a59cb5288261473d7601dd7ac42b8686fdb6b68b8c92e8901b4b0f4ba7a647ac92502ec9bb2829ec652ab6c35f6bf5640e",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      }
+    },
+    {
+      "name": "hashed-false-verifies",
+      "note": "The hashed-false signature.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f4f65840c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": true,
+        "signer_key_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "alg": -8
+      }
+    },
+    {
+      "name": "plain-signature-under-hashed-flag",
+      "note": "A signature over the plain structure, carried under \"hashed\": true. The flag is unprotected, so anyone can add it; the signature then covers another structure.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f5f65840c2b1a45fbbe837991fd3146053a0f0f38251d810cdd2728989f22806b7072659300f5b8a923e773e873e3fb75dc52cf000478159a8bb75f6f2726f4078c1090c",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": false,
+        "error_code": "SIGNATURE_INVALID"
+      }
+    },
+    {
+      "name": "hashed-signature-without-flag",
+      "note": "A signature over the digest structure with the flag removed.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a0f658401648ff0844076a7173afa616529d69a59cb5288261473d7601dd7ac42b8686fdb6b68b8c92e8901b4b0f4ba7a647ac92502ec9bb2829ec652ab6c35f6bf5640e",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": false,
+        "error_code": "SIGNATURE_INVALID"
+      }
+    },
+    {
+      "name": "hashed-signature-under-false-flag",
+      "note": "A signature over the digest structure carried under \"hashed\": false.",
+      "message_hex": "845826a20127045820d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737a166686173686564f4f658401648ff0844076a7173afa616529d69a59cb5288261473d7601dd7ac42b8686fdb6b68b8c92e8901b4b0f4ba7a647ac92502ec9bb2829ec652ab6c35f6bf5640e",
+      "detached_record_body_cbor_hex": "a2617601656974656d7381a166686173686573a168736861322d323536582097a7881ce48f5bf457261797e06e3387a904f0ee70488d3c03090635800320ee",
+      "expected_result": {
+        "ok": false,
+        "error_code": "SIGNATURE_INVALID"
+      }
+    }
+  ]
+}

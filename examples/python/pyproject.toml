@@ -10,10 +10,9 @@ keywords = ["label-309", "cardano", "proof-of-existence", "cbor", "cose", "examp
 dependencies = [
   # The reference SDK: wire format (cardanowall.poe_standard), standalone
   # verifier (cardanowall.verifier), sealed-PoE encryption, seed-derived keys,
-  # and Merkle tooling. The range tracks the current published 0.x line; the
-  # examples are written against the same revision of the standard as the
-  # specification beside them.
-  "cardanowall-sdk>=0.3,<1",
+  # and Merkle tooling. Before 1.0 a minor release may change the API, so the
+  # range is the minor line these examples are written against.
+  "cardanowall-sdk>=0.13,<0.14",
 ]
 
 [project.optional-dependencies]

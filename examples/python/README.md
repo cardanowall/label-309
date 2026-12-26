@@ -64,12 +64,10 @@ uv run ruff format --check .
 uv run mypy end_to_end.py verify_offline.py sealed_poe.py merkle_batch.py validate_record.py
 ```
 
-The dependency range tracks the current published `0.x` line of the SDK; the
-examples in this repository are written against the same revision of the
-standard as the specification beside them, so install the latest published
-package. To run the examples against a local checkout of the SDK source
-instead, install it editable into the venv
-(`uv pip install -e <path-to-sdk>`).
+The dependency range is the minor line of the SDK these examples are written
+against: before 1.0 a minor release may change the API. To run the examples
+against a local checkout of the SDK source instead, install it editable into
+the venv (`uv pip install -e <path-to-sdk>`).
 
 ## Reading the verdict
 

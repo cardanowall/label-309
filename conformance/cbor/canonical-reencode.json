@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "primitive": "canonical-cbor-reencode",
+  "source": "RFC 8949 §4.2.1 core deterministic encoding; Label 309 canonical CBOR profile",
+  "description": "Each vector is one canonical CBOR item. Decoding it and encoding the result MUST give the same bytes. A record-level signature covers the record body after exactly this round trip, so a decoder that merges, renames, or drops a map key makes an honest signature fail.",
+  "vectors": [
+    {
+      "name": "map-uint-before-shorter-nint",
+      "cbor_hex": "a21818002000",
+      "note": "Keys sort by their encoded bytes: 0x1818 precedes 0x20 although it is longer."
+    },
+    {
+      "name": "map-uint-nint-bytes-text-array-map-simple-keys",
+      "cbor_hex": "a81903e800200141aa02627a7a038004a005f406f607",
+      "note": "One key of every major type a record admits."
+    },
+    {
+      "name": "map-keys-0-and-false",
+      "cbor_hex": "a20001f402",
+      "note": "0 and false are different keys."
+    },
+    {
+      "name": "map-keys-1-and-true",
+      "cbor_hex": "a20101f502",
+      "note": "1 and true are different keys."
+    },
+    {
+      "name": "map-key-false-alone",
+      "cbor_hex": "a1f402",
+      "note": "false stays false, not 0."
+    },
+    {
+      "name": "map-array-keys-0-and-false",
+      "cbor_hex": "a281000181f402",
+      "note": "The distinction holds inside a key."
+    },
+    {
+      "name": "map-map-key",
+      "cbor_hex": "a1a100f4f5",
+      "note": "A map may be a key."
+    },
+    {
+      "name": "nested-mixed-map",
+      "cbor_hex": "a163782d6da200a201f5f501f482f400",
+      "note": "The distinction holds at any depth."
+    },
+    {
+      "name": "text-key-__proto__",
+      "cbor_hex": "a1695f5f70726f746f5f5fa1695f5f70726f746f5f5f01",
+      "note": "A text key is data, whatever a language uses the word for."
+    },
+    {
+      "name": "text-key-constructor",
+      "cbor_hex": "a16b636f6e7374727563746f72a16b636f6e7374727563746f7201",
+      "note": "A text key is data, whatever a language uses the word for."
+    },
+    {
+      "name": "text-key-toString",
+      "cbor_hex": "a168746f537472696e67a168746f537472696e6701",
+      "note": "A text key is data, whatever a language uses the word for."
+    },
+    {
+      "name": "text-key-hasOwnProperty",
+      "cbor_hex": "a16e6861734f776e50726f7065727479a16e6861734f776e50726f706572747901",
+      "note": "A text key is data, whatever a language uses the word for."
+    },
+    {
+      "name": "uint-2pow53-minus-1",
+      "cbor_hex": "1b001fffffffffffff"
+    },
+    {
+      "name": "uint-2pow53",
+      "cbor_hex": "1b0020000000000000"
+    },
+    {
+      "name": "uint-max",
+      "cbor_hex": "1bffffffffffffffff"
+    },
+    {
+      "name": "nint-minus-2pow53",
+      "cbor_hex": "3b001fffffffffffff"
+    },
+    {
+      "name": "nint-minus-2pow53-minus-1",
+      "cbor_hex": "3b0020000000000000"
+    },
+    {
+      "name": "nint-min",
+      "cbor_hex": "3bffffffffffffffff"
+    },
+    {
+      "name": "text-bom-inside",
+      "cbor_hex": "6561efbbbf62",
+      "note": "U+FEFF after the first character is an ordinary character."
+    },
+    {
+      "name": "text-non-bmp",
+      "cbor_hex": "64f09f9982"
+    }
+  ]
+}

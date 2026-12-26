@@ -14,7 +14,7 @@ jobs:
     name: Validate JSON data
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Validate every JSON file under schemas/, registries/, conformance/
         run: |
@@ -39,7 +39,7 @@ jobs:
     name: TypeScript examples
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check for a TypeScript example package
         id: detect
@@ -51,10 +51,10 @@ jobs:
             echo "No examples/typescript/package.json — skipping."
           fi
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         if: steps.detect.outputs.present == 'true'
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install, typecheck, and lint
         if: steps.detect.outputs.present == 'true'
@@ -69,7 +69,7 @@ jobs:
     name: Python examples
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check for a Python example project
         id: detect
@@ -81,7 +81,7 @@ jobs:
             echo "No examples/python/pyproject.toml — skipping."
           fi
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         if: steps.detect.outputs.present == 'true'
         with:
           python-version: '3.12'

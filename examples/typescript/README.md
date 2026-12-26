@@ -65,11 +65,10 @@ PASS  attributable mismatch: claim reported mismatched
 ALL verifier-tour checks PASSED
 ```
 
-The dependency ranges track the current published `0.x` line of the reference
-packages; the examples in this repository are written against the same
-revision of the standard as the specification beside them, so install the
-latest published packages. To run the examples against a local checkout of
-the SDK source instead, link the built packages into `node_modules/@cardanowall/`.
+The dependency ranges are the minor line of the reference packages these
+examples are written against: before 1.0 a minor release may change the API.
+To run the examples against a local checkout of the SDK source instead, link
+the built packages into `node_modules/@cardanowall/`.
 
 ## Reading the verdict
 

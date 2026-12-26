@@ -1,0 +1,1007 @@
+{
+  "version": 1,
+  "primitive": "validator-signature-entries",
+  "source": "Label 309 structural validator, judgement of one `sigs` entry: private key material, the algorithm, the inline key, and the order of the checks.",
+  "description": "Each case pins a reassembled record body (cbor_hex), whether it validates (expected_valid) and the complete, ordered list of issues with their paths and severities (expected_issues, in the form of validator/issue-lists.json). The order of the checks on one entry: (1) an inline cose_key is decoded as canonical CBOR; a map that carries a private key label is SIG_PRIVATE_KEY_LEAKED, whatever else is wrong with the entry. The private labels are -4 under every key type (also an absent, text or unregistered one), and by key type (label 1): RSA (3) -3 to -12, symmetric (4) -1, algorithm key pair (7) -2. (2) The key must be a COSE_Key: a map whose labels are integers or texts and whose label 1 is an integer or a text, else MALFORMED_SIG_COSE_SIGN1 at the key. (3) cose_sign1 must decode as COSE_Sign1 and (4) carry a null payload, else MALFORMED_SIG_COSE_SIGN1 at the entry. (5) A protected alg other than the integers -8 and -19, an absent one included, is SIGNATURE_UNSUPPORTED (info); the entry is judged on. Under -8 and -19 an inline key must be an Ed25519 key (kty 1, crv 6, a 32-byte label -2), else MALFORMED_SIG_COSE_SIGN1 at the key. (6) A 32-byte protected kid next to an inline key is SIG_ENTRY_KID_COSE_KEY_CONFLICT. An entry stops at its first error. Label 3 of the key is not a structural matter: see cose/cose-key-ed25519.json.",
+  "vectors": [
+    {
+      "name": "okp-d-under-eddsa",
+      "note": "An Ed25519 key with its private scalar d (label -4).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "okp-d-under-ed25519",
+      "note": "The same key under the fully specified algorithm -19.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201326761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "ec2-d-under-es256",
+      "note": "An algorithm this standard does not register excuses nothing: the key is read first.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579586ea501022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202022358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "okp-d-without-alg",
+      "note": "No alg in the protected header.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31586f845828a16761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "okp-d-under-text-alg",
+      "note": "A text alg.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587684582fa2016545644453416761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-d",
+      "note": "RSA: the private exponent d is label -3.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579590210a4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3214301000122590100d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-5",
+      "note": "RSA: label -5 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c32143010001245880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-6",
+      "note": "RSA: label -6 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c32143010001255880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-7",
+      "note": "RSA: label -7 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c32143010001265880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-8",
+      "note": "RSA: label -8 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c32143010001275880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-9",
+      "note": "RSA: label -9 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959010ea4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3214301000128806a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-10",
+      "note": "RSA: label -10 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c32143010001295880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-11",
+      "note": "RSA: label -11 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c321430100012a5880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "rsa-label-minus-12",
+      "note": "RSA: label -12 holds private key material (q, dP, dQ, qInv, other, r_i, d_i, t_i are -5 to -12).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959018fa4010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c321430100012b5880d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d06a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "symmetric-k",
+      "note": "A symmetric key is its own secret: label -1 (k).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795826a201042058205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201056761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "akp-priv",
+      "note": "An algorithm key pair carries its private key under label -2.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579585ca401070338302058300a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a2158205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587284582ba20138306761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "unregistered-kty-label-minus-4",
+      "note": "Label -4 is read as private key material under every key type, also one outside the registry.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795827a20118632358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "text-kty-label-minus-4",
+      "note": "A text key type.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579582ba301634f4b5020062358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "no-kty-label-minus-4",
+      "note": "Two faults: the map names no key type and carries label -4. The private material is named, not the shape.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795849a3200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "symmetric-k-under-eddsa",
+      "note": "Two faults: private material, and a key that is no Ed25519 key under an Ed25519 algorithm.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795826a201042058205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "private-key+undecodable-cose-sign1",
+      "note": "Two faults: the key is read before the signature it stands next to.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e3141ff656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "private-key+attached-payload",
+      "note": "Two faults.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e3158498443a10127a040584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "private-key+kid-conflict",
+      "note": "Two faults: an entry reports its first error and is not judged further.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31586d845826a20127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "private-key-in-the-second-entry",
+      "note": "Every entry is judged on its own.",
+      "cbor_hex": "a3617601647369677382a16a636f73655f7369676e31586d845826a20127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555a268636f73655f6b6579584ba40101200621582007070707070707070707070707070707070707070707070707070707070707072358205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            1,
+            "cose_key"
+          ],
+          "code": "SIG_PRIVATE_KEY_LEAKED",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "okp-public-under-eddsa",
+      "note": "For OKP, label -1 is the curve and -2 the public key: neither is private.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "okp-public-under-ed25519",
+      "note": "The same key under -19.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201326761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "ec2-public-under-es256",
+      "note": "For EC2, label -3 is the public y coordinate; it is private only for RSA.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "rsa-public-under-rs256",
+      "note": "For RSA, labels -1 and -2 are the public modulus and exponent.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657959010ca3010320590100c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c321430100016a636f73655f7369676e31587384582ca2013901006761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "akp-public-under-ml-dsa",
+      "note": "For an algorithm key pair, label -1 is the public key.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795839a301070338302058300a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a6a636f73655f7369676e31587284582ba20138306761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "hss-lms-public",
+      "note": "An HSS-LMS key (kty 5) has no private label of its own.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795842a2010520583c0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b6a636f73655f7369676e31587284582ba201382d6761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "text-kty-with-label-minus-1",
+      "note": "A text key type selects no list of private labels: only label -4 counts for it.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579582fa2016953796d6d65747269632058205e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6a636f73655f7369676e31587184582aa201056761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "okp-with-other-public-labels",
+      "note": "A key id (label 2) and key operations (label 4) are public.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795831a5010102440c0c0c0c048102200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "kid-entry-under-eddsa",
+      "note": "A protected 32-byte kid under -8.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845826a20127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "kid-entry-under-ed25519",
+      "note": "The same under -19.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845826a20132045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "no-alg",
+      "note": "The protected header carries no alg: no registered algorithm is named, which is not an error.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586b845824a1045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-in-unprotected-header-only",
+      "note": "An alg outside the protected header names nothing.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845824a1045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a10127f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-text",
+      "note": "A text alg, even one that spells a registered algorithm.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31587284582ba201654564445341045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-byte-string",
+      "note": "An alg that is neither an integer nor a text.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586e845827a2014127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-reserved-zero",
+      "note": "The reserved label 0.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845826a20100045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-positive-eight",
+      "note": "Not -8.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845826a20108045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "alg-below-64-bit-range",
+      "note": "The integer -2^64, which no signed 64-bit type holds.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31587584582ea2013bffffffffffffffff045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "unregistered-alg-with-ed25519-key",
+      "note": "An Ed25519 key next to a signature of another algorithm.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "no-alg-with-ec2-key",
+      "note": "Without a registered algorithm the key only has to be a COSE_Key.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31586f845828a16761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ]
+    },
+    {
+      "name": "ec2-key-under-eddsa",
+      "note": "An Ed25519 algorithm asks for an Ed25519 key: kty 1.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "ec2-key-under-ed25519",
+      "note": "The same under -19.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31587184582aa201326761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "x25519-curve-under-eddsa",
+      "note": "crv must be 6 (Ed25519).",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200421582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "x-31-bytes-under-eddsa",
+      "note": "The public key must be 32 bytes.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795827a30101200621581f070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "x-missing-under-ed25519",
+      "note": "No public key.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657945a2010120066a636f73655f7369676e31587184582aa201326761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-alg-eddsa",
+      "note": "A key that names the algorithm -8 under label 3.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579582aa401010327200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "key-alg-other",
+      "note": "A key that names another algorithm under label 3 is structurally a COSE_Key of the right shape. It yields no signer key (see cose/cose-key-ed25519.json), so the entry ends as SIGNER_KEY_UNRESOLVED when the signature is verified.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579582aa401010332200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201326761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    },
+    {
+      "name": "key-is-an-array",
+      "note": "Under any algorithm the key must be a COSE_Key map.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579438201026a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-has-text-labels-only",
+      "note": "A map without the key type label 1.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657949a1636b7479634543326a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-without-kty",
+      "note": "No label 1.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795849a32001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-kty-byte-string",
+      "note": "A key type that is neither an integer nor a text.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ca40141022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-label-byte-string",
+      "note": "A label that is neither an integer nor a text.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ea501022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202024101006a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-not-cbor",
+      "note": "Bytes that are no CBOR item.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657941ff6a636f73655f7369676e31587184582aa201266761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-with-a-byte-after-it",
+      "note": "One complete map and one more byte.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795829a3010120062158200707070707070707070707070707070707070707070707070707070707070707006a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-with-unsorted-labels",
+      "note": "The key is read as canonical CBOR: labels out of order are refused.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a32006010121582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31587184582aa201276761646472657373581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "undecodable-key+undecodable-cose-sign1",
+      "note": "Two faults: the key is read first.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b657941ff6a636f73655f7369676e3141ff656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "attached-payload+unregistered-alg",
+      "note": "Two faults: the detached form is asked before the algorithm is read.",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e3158498443a10126a040584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "key-shape+kid-conflict",
+      "note": "Two faults under -8: a key of another type, next to a 32-byte protected kid. The first error ends the entry.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31586d845826a20127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0,
+            "cose_key"
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "kid-conflict",
+      "note": "A 32-byte protected kid and an inline key in one entry.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31586d845826a20127045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIG_ENTRY_KID_COSE_KEY_CONFLICT",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "unregistered-alg+kid-conflict",
+      "note": "Two findings: the unregistered algorithm is information and does not end the entry, so the conflict is reported too.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b6579584ba401022001215820010101010101010101010101010101010101010101010101010101010101010122582002020202020202020202020202020202020202020202020202020202020202026a636f73655f7369676e31586d845826a20126045820d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        },
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIG_ENTRY_KID_COSE_KEY_CONFLICT",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "kid-of-another-length-with-a-key",
+      "note": "A protected kid that is not 32 bytes is not a key, so it does not conflict with an inline one.",
+      "cbor_hex": "a3617601647369677381a268636f73655f6b65795828a30101200621582007070707070707070707070707070707070707070707070707070707070707076a636f73655f7369676e31586a845823a2012704581de1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1a0f6584055555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555656974656d7381a166686173686573a168736861322d3235365820abababababababababababababababababababababababababababababababab",
+      "expected_valid": true,
+      "expected_issues": []
+    }
+  ]
+}

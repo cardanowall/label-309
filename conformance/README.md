@@ -27,25 +27,34 @@ primitives:
   torsion-rejection differentiating fixtures.
 - **COSE** — `COSE_Sign1`, `Sig_structure`, `COSE_Key`, the production-form
   record-level signature, the protected-header byte-preservation (`to_sign`
-  verbatim) rule, the CIP-30 attached→detached payload transform, and the
-  per-wallet CIP-30 shape-vectors.
+  verbatim) rule, the CIP-30 attached→detached payload transform, the
+  per-wallet CIP-30 shape-vectors, the reading of an inline Ed25519 `COSE_Key`,
+  and the plain and hashed forms of the signed payload.
 - **Merkle** — `rfc9162-sha256` root/inclusion-proof construction and the
   canonical-CBOR leaves-list document.
 - **Inclusion certificate** — the `label-309-inclusion-certificate-v1` root,
-  bare IETF inclusion-proof CBOR, and COSE / RFC 9162-aligned proof map.
+  bare IETF inclusion-proof CBOR, and COSE / RFC 9162-aligned proof map, plus
+  the reading of a certificate file: what is refused, and that every item is
+  recomputed rather than trusted.
 - **Seed → key derivation** — seed to Ed25519 / X25519 / X-Wing keys, the
-  bech32 recipient encodings, and the checksummed `l309-seed` identity-seed
-  string encoding.
+  bech32 recipient encodings, the checksummed `l309-seed` identity-seed
+  string encoding, and the white space tolerated around pasted seeds and
+  recipient strings.
 - **Sealed-PoE** — multi-recipient wrap/unwrap for both the classical and the
   post-quantum hybrid KEM, the segmented-STREAM content layer, the passphrase
   path with its in-ciphertext key commitment, and tamper-detection negatives.
+  Four files pin what sealing and opening refuse: the order of the checks
+  (`check-order.json`), the content against the item's `hashes`
+  (`content-hashes.json`), the resource bounds judged before any key work
+  (`resource-bounds.json`), and how a stream ends (`stream-endings.json`).
 - **Carriage** — the whole-body chunk-array transport under metadata label 309
   and the three Conway auxiliary-data envelope forms.
 - **Cardano binding** — the transaction-hash / `auxiliary_data_hash` integrity
   binding and the confirmation-depth arithmetic.
 - **Records** — maximal and mixed-signature positive records and the
   structural-validator corpora (negative, positive/boundary, role-dependent,
-  resource bounds).
+  resource bounds, signature entries), and what a record encoder refuses to
+  write.
 - **Cross-implementation interop** — records published by one implementation and
   decrypted by another.
 
@@ -105,7 +114,9 @@ namespace rule for those:
   and key material (`INVALID_CEK_LENGTH`, `INVALID_EPHEMERAL_SECRET_LENGTH`,
   `EPHEMERAL_SECRETS_COUNT_MISMATCH`, `INVALID_RECIPIENT_KEY`,
   `INVALID_PASSPHRASE_PARAMS`, `INVALID_SEED_LENGTH`), the raw
-  pre-normalization passphrase cap (`PASSPHRASE_INPUT_TOO_LONG`), and similar
+  pre-normalization passphrase cap (`PASSPHRASE_INPUT_TOO_LONG`), content that
+  is not the one the item's `hashes` name (`CONTENT_HASH_MISMATCH`: a typed
+  error when sealing, an outcome without plaintext when opening), and similar
   caller-argument rejections. These codes are defined by the vectors, not by
   the wire registry, and conforming implementations MUST emit them byte-exact
   all the same.
@@ -116,7 +127,8 @@ namespace rule for those:
   `ENC_PASSPHRASE_EMPTY`, and `KDF_DERIVATION_FAILED` pass through verbatim
   (they are wire codes already); every other construction rejection is reported
   as `KDF_DERIVATION_FAILED` — the credential/derivation input was rejected
-  before key derivation could run.
+  before key derivation could run. An item that decrypts to content its
+  `hashes` do not name is reported as `URI_INTEGRITY_MISMATCH`.
 
 ## Positive / negative split
 
@@ -174,21 +186,22 @@ byte-identical across regenerations.
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `cbor/`          | Canonical CBOR encode/decode (RFC 8949) + decode-rejection                                     |
 | `carriage/`      | Label-309 chunk-array transport + Conway auxiliary-data envelope forms                         |
-| `cardano/`       | Transaction-hash / `auxiliary_data_hash` binding, confirmation depth                           |
+| `cardano/`       | Transaction-hash / `auxiliary_data_hash` binding, envelope encodings, confirmation depth       |
 | `hash/`          | SHA-256, BLAKE2b-256, dual-hash equivalence                                                    |
 | `kdf/`           | HKDF-SHA-256, Argon2id v1.3, Argon2id parameter constants, passphrase-normalization → CEK pins |
 | `unicode/`       | Pinned Unicode 16.0.0 NFKC normalization oracle (UCD NormalizationTest derived)                |
 | `aead/`          | ChaCha20-Poly1305 (RFC 8439), XChaCha20-Poly1305                                               |
 | `kem/`           | X25519 (RFC 7748), ML-KEM-768 + X25519 (X-Wing)                                                |
 | `sig/`           | Ed25519 (KAT, round-trip, strict/torsion)                                                      |
-| `cose/`          | `COSE_Sign1` build/verify, `Sig_structure`, `to_sign` verbatim, attached→detached transform    |
+| `cose/`          | `COSE_Sign1` build/verify, `Sig_structure` forms, verbatim `to_sign`, attached→detached, key   |
 | `wallet-cose/`   | CIP-30 per-wallet shape-vectors (valid + rejection)                                            |
 | `merkle/`        | `rfc9162-sha256` root/proof KATs + leaves-list document                                        |
-| `certificate/`   | `label-309-inclusion-certificate-v1` root + IETF proof + COSE proof KAT                        |
-| `seed-derive/`   | seed → Ed25519 / X25519 / X-Wing keys + recipient + identity-seed encodings                    |
-| `sealed-poe/`    | multi-recipient wrap/unwrap (classical + hybrid) + negatives                                   |
-| `poe-record/`    | maximal + mixed-signature positive records (full wire surface)                                 |
-| `validator/`     | structural-validator corpora: negative, positive/boundary, role-dependent, bounds              |
+| `certificate/`   | `label-309-inclusion-certificate-v1` root + IETF proof + COSE proof KAT, reading a certificate |
+| `seed-derive/`   | seed → Ed25519 / X25519 / X-Wing keys + recipient + identity-seed encodings, white space       |
+| `sealed-poe/`    | multi-recipient wrap/unwrap (classical + hybrid), negatives, check order, bounds, stream ends  |
+| `poe-record/`    | maximal + mixed-signature positive records (full wire surface), what the encoder refuses       |
+| `validator/`     | structural-validator corpora: negative, positive, role-dependent, bounds, issue lists, `sigs`  |
+| `uri/`           | CID profile of `ipfs://` URIs: parsed fields, refused CIDs, whole-URI verdicts                 |
 | `cross-service/` | cross-implementation interop sealed records                                                    |
 
 ## License

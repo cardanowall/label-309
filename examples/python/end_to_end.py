@@ -9,7 +9,7 @@ standalone — all offline.
    inside the body (URIs, signatures, KEM ciphertexts) are ordinary CBOR
    values with no per-field chunk wrappers.
 4. Reassemble + structurally validate, exactly as a verifier would.
-5. Run the standalone verifier (``verify_record_bytes``) over the record body
+5. Run the standalone verifier (``verify_resolved``) over the record body
    plus an explorer-asserted block-info tuple and read the four-state verdict
    and its process exit code.
 6. Round-trip a sealed PoE: wrap the content to a recipient, unwrap it with
@@ -36,16 +36,16 @@ from cardanowall.client import assemble_cose_sign1, prepare_sig_structure
 from cardanowall.hash import blake2b_256, sha2_256
 from cardanowall.seed_derive import derive_x25519_keypair_from_seed
 from cardanowall.verifier import (
-    BlockInfo,
+    EXIT_CODE_FOR_VERDICT,
+    IssueSink,
     Label309ReassemblyOk,
-    VerifyRecordInput,
+    VerifyResolvedInput,
     chunk_record_body,
     encode_label_309_value,
-    exit_code_for_verdict,
     reassemble_label_309_value,
-    verify_record_bytes,
+    verify_record_signatures,
+    verify_resolved,
 )
-from cardanowall.verifier.signatures import verify_record_signatures
 
 failures = 0
 
@@ -114,7 +114,9 @@ async def main() -> None:
 
     # The record-level signature verifies against the reassembled bytes alone.
     if validation.ok:
-        sigs = verify_record_signatures(validation.record, network="cardano:mainnet")
+        sigs = verify_record_signatures(
+            record=validation.record, cardano_network="mainnet", issues=IssueSink()
+        )
         check(
             "record signature verifies (path 1, in-signature kid)",
             len(sigs) == 1
@@ -123,19 +125,22 @@ async def main() -> None:
         )
 
     # -- 5. Standalone verification -------------------------------------------
-    # ``verify_record_bytes`` runs the verifier pipeline from the
+    # ``verify_resolved`` runs the verifier pipeline from the
     # structural-validator step onward over caller-supplied record-body bytes
     # plus the explorer-asserted block-info tuple (``verify_tx`` is the
     # sibling entry point that resolves a live transaction first — see
     # verify_offline.py). The verdict is four-state and maps to a process exit
     # code so scripts can branch without parsing the report:
     #   valid → 0   failed → 1   unverifiable → 2   pending → 3
-    report = await verify_record_bytes(
-        body,
-        BlockInfo(confirmation_depth=20, block_time=1_700_000_000),
-        # Hash-only record: nothing to fetch anyway.
-        VerifyRecordInput(fetch_content=False),
-        tx_hash="11" * 32,
+    report = await verify_resolved(
+        VerifyResolvedInput(
+            tx_hash="11" * 32,
+            metadata_cbor=body,
+            confirmation_depth=20,
+            block_time=1_700_000_000,
+            # Hash-only record: nothing to fetch anyway.
+            fetch_content=False,
+        )
     )
     print(
         f"verdict             : {report.verdict} (exit code {report.exit_code}), "
@@ -144,7 +149,7 @@ async def main() -> None:
     check("verdict is valid with exit code 0", report.verdict == "valid" and report.exit_code == 0)
     check(
         "exit code follows the verdict mapping",
-        exit_code_for_verdict(report.verdict) == report.exit_code,
+        EXIT_CODE_FOR_VERDICT[report.verdict] == report.exit_code,
     )
     check("report carries one per-item entry", len(report.items) == 1)
     check(

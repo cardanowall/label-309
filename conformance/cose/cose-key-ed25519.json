@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "primitive": "cose-key-ed25519",
+  "source": "Reading the signer key from an inline COSE_Key (the `cose_key` of a `sigs` entry): kty 1 (OKP), crv 6 (Ed25519), a 32-byte label -2, and label 3 (alg), when present, equal to -8.",
+  "description": "expected_public_key_hex is the 32-byte Ed25519 public key the bytes yield, or null when they yield none. A verifier reports an entry whose inline key yields none as SIGNER_KEY_UNRESOLVED. The rule for label 3 is the same whether the signature names -8 or -19.",
+  "vectors": [
+    {
+      "name": "wallet-key",
+      "note": "The form wallets return: kty, alg, crv, x.",
+      "cose_key_hex": "a40101032720062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": "0707070707070707070707070707070707070707070707070707070707070707"
+    },
+    {
+      "name": "without-alg",
+      "note": "Label 3 is optional.",
+      "cose_key_hex": "a3010120062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": "0707070707070707070707070707070707070707070707070707070707070707"
+    },
+    {
+      "name": "with-other-public-labels",
+      "note": "A key id and key operations do not matter.",
+      "cose_key_hex": "a5010102440c0c0c0c04810220062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": "0707070707070707070707070707070707070707070707070707070707070707"
+    },
+    {
+      "name": "alg-ed25519",
+      "note": "Label 3 must be -8; the fully specified -19 is not accepted in a key.",
+      "cose_key_hex": "a40101033220062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "alg-es256",
+      "note": "Another algorithm.",
+      "cose_key_hex": "a40101032620062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "alg-text",
+      "note": "A text alg.",
+      "cose_key_hex": "a401010365456444534120062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "kty-ec2",
+      "note": "Not an OKP key.",
+      "cose_key_hex": "a3010220062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "kty-text",
+      "note": "A text key type.",
+      "cose_key_hex": "a301634f4b5020062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "kty-missing",
+      "note": "No key type.",
+      "cose_key_hex": "a220062158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "crv-x25519",
+      "note": "Curve 4.",
+      "cose_key_hex": "a3010120042158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "crv-ed448",
+      "note": "Curve 7.",
+      "cose_key_hex": "a3010120072158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "crv-missing",
+      "note": "No curve.",
+      "cose_key_hex": "a201012158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "x-31-bytes",
+      "note": "A short key.",
+      "cose_key_hex": "a30101200621581f07070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "x-33-bytes",
+      "note": "A long key.",
+      "cose_key_hex": "a301012006215821070707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "x-text",
+      "note": "A text where the key bytes belong.",
+      "cose_key_hex": "a30101200621784030373037303730373037303730373037303730373037303730373037303730373037303730373037303730373037303730373037303730373037303730373037",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "x-missing",
+      "note": "No key bytes.",
+      "cose_key_hex": "a201012006",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "an-array",
+      "note": "Not a map.",
+      "cose_key_hex": "83010658200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "not-cbor",
+      "note": "Bytes that are no CBOR item.",
+      "cose_key_hex": "ff",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "a-byte-after-the-map",
+      "note": "One complete map and one more byte.",
+      "cose_key_hex": "a301012006215820070707070707070707070707070707070707070707070707070707070707070700",
+      "expected_public_key_hex": null
+    },
+    {
+      "name": "unsorted-labels",
+      "note": "The key is read as canonical CBOR.",
+      "cose_key_hex": "a3200601012158200707070707070707070707070707070707070707070707070707070707070707",
+      "expected_public_key_hex": null
+    }
+  ]
+}

@@ -50,7 +50,7 @@
       "name": "chunk-65-bytes",
       "label_309_value_cbor_hex": "8158419999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
       "expected_error_code": "CHUNK_TOO_LARGE",
-      "note": "A 65-byte element exceeds the per-chunk 64-byte ceiling \u2014 the single carriage-level size rule. Such a value cannot appear on chain (nodes refuse it at submission), but an implementation validating caller-supplied bytes MUST still pin this rejection."
+      "note": "A 65-byte element exceeds the per-chunk 64-byte ceiling — the single carriage-level size rule. Such a value cannot appear on chain (nodes refuse it at submission), but an implementation validating caller-supplied bytes MUST still pin this rejection."
     },
     {
       "name": "empty-array-empty-body",
@@ -63,6 +63,48 @@
       "label_309_value_cbor_hex": "824040",
       "expected_error_code": "MALFORMED_CBOR",
       "note": "Only zero-length chunks: tolerated at the transport layer, but the reassembled empty body fails canonical decode."
+    },
+    {
+      "name": "oversized-chunk-then-truncated",
+      "label_309_value_cbor_hex": "82584100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004400",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "The value is not well-formed CBOR, so no element of it is judged."
+    },
+    {
+      "name": "oversized-chunk-then-integer",
+      "label_309_value_cbor_hex": "825841000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_error_code": "CHUNK_TOO_LARGE",
+      "note": "Elements are judged in order: the first offending one decides."
+    },
+    {
+      "name": "integer-then-oversized-chunk",
+      "label_309_value_cbor_hex": "820058410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "Elements are judged in order: the first offending one decides."
+    },
+    {
+      "name": "trailing-byte",
+      "label_309_value_cbor_hex": "81583fa2617601656974656d7381a166686173686573a168736861322d3235365820111111111111111111111111111111111111111111111111111111111111111100",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "Bytes after the array."
+    },
+    {
+      "name": "tagged-array",
+      "label_309_value_cbor_hex": "d9010281583fa2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "A tagged value is not an array."
+    },
+    {
+      "name": "tagged-chunk",
+      "label_309_value_cbor_hex": "81c2583fa2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "A tagged value is not a byte string."
+    },
+    {
+      "name": "declared-count-past-the-end",
+      "label_309_value_cbor_hex": "9bffffffffffffffff583fa2617601656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_error_code": "MALFORMED_CBOR",
+      "note": "A count the input cannot hold."
     }
   ]
 }

@@ -1,0 +1,678 @@
+{
+  "version": 1,
+  "primitive": "validator-issue-lists",
+  "source": "Label 309 structural validator, issue collection and ordering",
+  "vectors": [
+    {
+      "name": "every-part-is-judged",
+      "cbor_hex": "a661760263666f6f01647369677381a16a636f73655f7369676e314180656974656d7382a166686173686573a168736861322d32353605a264757269738174687474703a2f2f6578616d706c652e636f6d2f7866686173686573a1636d64355001010101010101010101010101010101666d65726b6c6581a363616c67647368613164726f6f745402020202020202020202020202020202020202026a6c6561665f636f756e74006a73757065727365646573581f03030303030303030303030303030303030303030303030303030303030303",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "foo"
+          ],
+          "code": "SCHEMA_UNKNOWN_FIELD",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "sha2-256"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "uris",
+            0
+          ],
+          "code": "INVALID_URI",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle",
+            0,
+            "alg"
+          ],
+          "code": "UNSUPPORTED_MERKLE_COMMIT_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle",
+            0,
+            "leaf_count"
+          ],
+          "code": "SCHEMA_MERKLE_LEAF_COUNT_INVALID",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "supersedes"
+          ],
+          "code": "SUPERSEDES_TX_INVALID_LENGTH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "v"
+          ],
+          "code": "SCHEMA_INVALID_LITERAL",
+          "severity": "error"
+        }
+      ],
+      "note": "A shape error in one part of the record hides nothing in the others."
+    },
+    {
+      "name": "misshapen-item-is-reported-for-its-shape",
+      "cbor_hex": "a2617601656974656d7382a264757269730566686173686573a1636d64355001010101010101010101010101010101a166686173686573a1636d64355001010101010101010101010101010101",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "uris"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        }
+      ],
+      "note": "An entry that fails its shape is not judged further: the unknown algorithm of the first item is not reported, the same one in the second item is."
+    },
+    {
+      "name": "misshapen-envelope-leaves-its-item-judged",
+      "cbor_hex": "a2617601656974656d7381a363656e63a6636b656d667832353531396461656164781b63686163686132302d706f6c79313330352d73747265616d36346b656e6f6e63654c44444444444444444444444465736c6f7473810566736368656d650169736c6f74735f6d616358200707070707070707070707070707070707070707070707070707070707070707647572697381716674703a2f2f6578616d706c652e636f6d66686173686573a1636d64355001010101010101010101010101010101",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_REQUIRES_CONTENT_HASH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "slots",
+            0
+          ],
+          "code": "ENC_SLOT_INVALID_SHAPE",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "uris",
+            0
+          ],
+          "code": "INVALID_URI",
+          "severity": "error"
+        }
+      ],
+      "note": "An envelope that fails its shape is not judged further (its nonce has a wrong length too), but the rules on the item itself still apply."
+    },
+    {
+      "name": "misshapen-merkle-and-signature-entries",
+      "cbor_hex": "a461760164736967738305a268636f73655f6b6579016a636f73655f7369676e314180a16a636f73655f7369676e314180656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111666d65726b6c6582a363616c67647368613164726f6f74056a6c6561665f636f756e7401a363616c676e726663393136322d73686132353664726f6f74581f020202020202020202020202020202020202020202020202020202020202026a6c6561665f636f756e7420",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "merkle",
+            0,
+            "root"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle",
+            1,
+            "leaf_count"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle",
+            1,
+            "root"
+          ],
+          "code": "HASH_DIGEST_LENGTH_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIG_ENTRY_INVALID_SHAPE",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs",
+            1,
+            "cose_key"
+          ],
+          "code": "SIG_ENTRY_INVALID_SHAPE",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs",
+            2
+          ],
+          "code": "MALFORMED_SIG_COSE_SIGN1",
+          "severity": "error"
+        }
+      ],
+      "note": "Commitments and signature entries are judged one by one, like items."
+    },
+    {
+      "name": "non-text-keys-at-every-position",
+      "cbor_hex": "a4617601647369677381a10102656974656d7384a10102a166686173686573a10158200101010101010101010101010101010101010101010101010101010101010101a263656e63a1010266686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a1636d64355001010101010101010101010101010101666d65726b6c6581a10102",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "hashes"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            2,
+            "enc"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            3,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle",
+            0
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        }
+      ],
+      "note": "A map with a non-text key has no readable fields and is one issue at its own position."
+    },
+    {
+      "name": "non-text-keys-inside-an-envelope",
+      "cbor_hex": "a2617601656974656d7382a263656e63a6636b656d667832353531396461656164781b63686163686132302d706f6c79313330352d73747265616d36346b656e6f6e6365581844444444444444444444444444444444444444444444444465736c6f747382a10102a26365706b016477726170583006060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060666736368656d650169736c6f74735f6d61635820070707070707070707070707070707070707070707070707070707070707070766686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a263656e63a46461656164781b63686163686132302d706f6c79313330352d73747265616d36346b656e6f6e6365581844444444444444444444444444444444444444444444444466736368656d65016a70617373706872617365a363616c67686172676f6e3269646473616c74500808080808080808080808080808080866706172616d73a1010266686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "slots",
+            0
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "slots",
+            1,
+            "epk"
+          ],
+          "code": "ENC_SLOT_INVALID_SHAPE",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "enc",
+            "passphrase",
+            "params"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        }
+      ],
+      "note": "The same rule inside a supported envelope; the other shape issues of that envelope are collected with it."
+    },
+    {
+      "name": "non-text-key-in-the-record",
+      "cbor_hex": "a20102617602",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        }
+      ],
+      "note": "Nothing below the root can be read."
+    },
+    {
+      "name": "nothing-but-a-version-error",
+      "cbor_hex": "a0",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [],
+          "code": "SCHEMA_EMPTY_RECORD",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "v"
+          ],
+          "code": "SCHEMA_MISSING_REQUIRED",
+          "severity": "error"
+        }
+      ],
+      "note": "A missing version does not hide that the record commits to nothing."
+    },
+    {
+      "name": "items-of-the-wrong-type",
+      "cbor_hex": "a3617601656974656d7305666d65726b6c6580",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "merkle"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        }
+      ],
+      "note": "A field that is no array has no count, so the record is not called empty; the empty array beside it is still wrong."
+    },
+    {
+      "name": "empty-arrays",
+      "cbor_hex": "a4617601647369677380656974656d7380666d65726b6c6580",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [],
+          "code": "SCHEMA_EMPTY_RECORD",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "sigs"
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        }
+      ],
+      "note": "A record that commits to nothing is reported once, not again at its empty arrays."
+    },
+    {
+      "name": "crit-with-a-wrong-entry",
+      "cbor_hex": "a461760163782d61016463726974840563782d6163782d616176656974656d7381a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "crit",
+            0
+          ],
+          "code": "SCHEMA_TYPE_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "crit",
+            1
+          ],
+          "code": "EXTENSION_UNSUPPORTED_CRITICAL",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "crit",
+            2
+          ],
+          "code": "CRIT_SHAPE_INVALID",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "crit",
+            3
+          ],
+          "code": "CRIT_SHAPE_INVALID",
+          "severity": "error"
+        }
+      ],
+      "note": "The readable entries of crit are judged beside the one that is no text."
+    },
+    {
+      "name": "indices-sort-as-numbers",
+      "cbor_hex": "a2617601656974656d738ba166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a1636d64355001010101010101010101010101010101a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a166686173686573a1636d64355001010101010101010101010101010101",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            2,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            10,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        }
+      ],
+      "note": "Index 2 stands before index 10."
+    },
+    {
+      "name": "keys-sort-by-utf8-bytes",
+      "cbor_hex": "a2617601656974656d7381a166686173686573a56142410161614101626162410163efbd9e410164f09080804101",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "B"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "a"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "ab"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "\uff5e"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "\ud800\udc00"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        }
+      ],
+      "note": "Text segments are compared by their UTF-8 bytes; UTF-16 order would put U+10000 before U+FF5E."
+    },
+    {
+      "name": "one-path-sorts-by-registry-order",
+      "cbor_hex": "a2617601656974656d7381a263656e63a56461656164781b63686163686132302d706f6c79313330352d73747265616d36346b656e6f6e63654c44444444444444444444444465736c6f747381a26365706b582005050505050505050505050505050505050505050505050505050505050505056477726170583006060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060666736368656d65016a70617373706872617365a363616c67686172676f6e3269646473616c74500808080808080808080808080808080866706172616d73a3616d1a0001000061700161740366686173686573a1636d64355001010101010101010101010101010101",
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_KEM_REQUIRED",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_SLOTS_MAC_REQUIRED",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_EXCLUSIVITY_VIOLATION",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_REQUIRES_CONTENT_HASH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "nonce"
+          ],
+          "code": "NONCE_LENGTH_MISMATCH",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "hashes",
+            "md5"
+          ],
+          "code": "UNSUPPORTED_HASH_ALG",
+          "severity": "error"
+        }
+      ],
+      "note": "Issues on one path stand in the order their codes have in the registry, and a path stands before its extensions."
+    },
+    {
+      "name": "info-issues-of-a-valid-record",
+      "cbor_hex": "a3617601647369677381a16a636f73655f7369676e31586d845826a201260458200404040404040404040404040404040404040404040404040404040404040404a0f6584005050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505656974656d7382a263656e63a166736368656d650966686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111a263656e63a6636b656d6a6675747572652d6b656d6461656164781b63686163686132302d706f6c79313330352d73747265616d36346b656e6f6e6365581844444444444444444444444444444444444444444444444465736c6f747381a26365706b582005050505050505050505050505050505050505050505050505050505050505056477726170583006060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060666736368656d650169736c6f74735f6d61635820070707070707070707070707070707070707070707070707070707070707070766686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "expected_valid": true,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_UNSUPPORTED",
+          "severity": "info"
+        },
+        {
+          "path": [
+            "items",
+            1,
+            "enc"
+          ],
+          "code": "ENC_UNSUPPORTED",
+          "severity": "info"
+        },
+        {
+          "path": [
+            "sigs",
+            0
+          ],
+          "code": "SIGNATURE_UNSUPPORTED",
+          "severity": "info"
+        }
+      ],
+      "note": "Info issues are listed and do not fail the record."
+    },
+    {
+      "name": "unsupported-envelope-in-the-strict-reading",
+      "cbor_hex": "a2617601656974656d7381a263656e63a6636b656d6a6675747572652d6b656d64616561646b6675747572652d61656164656e6f6e63654c44444444444444444444444465736c6f747381a26365706b582005050505050505050505050505050505050505050505050505050505050505056477726170583006060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060666736368656d650269736c6f74735f6d61635820070707070707070707070707070707070707070707070707070707070707070766686173686573a168736861322d32353658201111111111111111111111111111111111111111111111111111111111111111",
+      "validator_options": {
+        "role": "recipient_or_strict"
+      },
+      "expected_valid": false,
+      "expected_issues": [
+        {
+          "path": [
+            "items",
+            0,
+            "enc"
+          ],
+          "code": "ENC_UNSUPPORTED",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "aead"
+          ],
+          "code": "UNSUPPORTED_AEAD_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "kem"
+          ],
+          "code": "UNSUPPORTED_KEM_ALG",
+          "severity": "error"
+        },
+        {
+          "path": [
+            "items",
+            0,
+            "enc",
+            "scheme"
+          ],
+          "code": "UNSUPPORTED_ENVELOPE_SCHEME",
+          "severity": "error"
+        }
+      ],
+      "note": "The strict reading names every identifier it does not support, and applies no other rule to the envelope."
+    }
+  ]
+}

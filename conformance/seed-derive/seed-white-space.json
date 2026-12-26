@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "primitive": "seed-white-space",
+  "source": "What the parsers of pasted text tolerate around an identity seed and a recipient string: the characters with the Unicode White_Space property (U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000), and nothing else. A byte order mark (U+FEFF), a zero-width space and the separators U+001C to U+001F are not white space; they are refused like any character that does not belong to the input, and removing them is the job of whoever read the file or the form. The set is named because the default classes of the languages differ from it and from each other.",
+  "description": "parse_vectors and negative_vectors have the shape of the same groups in seed-encoding-kat.json: a seed input that parses to expected_seed_hex, or is refused with expected_error_code. In the hexadecimal form white space is removed wherever it stands; around the checksummed form it is trimmed, and inside it nothing is removed. recipient_vectors: a recipient string that parses to the key (expected_kem, expected_public_key_hex), or is refused (expected_rejected: true); only white space around the string is trimmed.",
+  "parse_vectors": [
+    {
+      "name": "hex-unicode-white-space",
+      "input": "\u00a0ffffffffffffffffffffffffffffffff\u3000ffffffffffffffff\u2028ffffffffffffffff\u0085",
+      "expected_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "note": "White space is every character with the Unicode White_Space property: here U+00A0, U+3000, U+2028 and U+0085."
+    },
+    {
+      "name": "bech32-white-space-padded",
+      "input": "\u00a0\tL309-SEED-1QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQLFUN82\u0085\n",
+      "expected_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "note": "Around the checksummed form, the same white space is tolerated."
+    }
+  ],
+  "negative_vectors": [
+    {
+      "name": "hex-leading-byte-order-mark",
+      "input": "\ufeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_error_code": "SEED_STRING_UNRECOGNIZED",
+      "note": "U+FEFF is not white space. It is refused like any character that does not belong to a seed; removing it is the job of whoever read the file."
+    },
+    {
+      "name": "hex-inner-byte-order-mark",
+      "input": "000102030405060708090a0b0c0d0e0f\ufeff101112131415161718191a1b1c1d1e1f",
+      "expected_error_code": "SEED_STRING_UNRECOGNIZED"
+    },
+    {
+      "name": "bech32-leading-byte-order-mark",
+      "input": "\ufeffL309-SEED-1QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQLFUN82",
+      "expected_error_code": "SEED_STRING_UNRECOGNIZED",
+      "note": "With the mark in front the input does not start with the seed prefix."
+    },
+    {
+      "name": "bech32-trailing-byte-order-mark",
+      "input": "L309-SEED-1QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQLFUN82\ufeff",
+      "expected_error_code": "SEED_STRING_BAD_CHECKSUM",
+      "note": "The input starts with the seed prefix and fails to decode."
+    },
+    {
+      "name": "hex-inner-zero-width-space",
+      "input": "000102030405060708090a0b0c0d0e0f\u200b101112131415161718191a1b1c1d1e1f",
+      "expected_error_code": "SEED_STRING_UNRECOGNIZED",
+      "note": "U+200B is not white space."
+    },
+    {
+      "name": "hex-inner-unit-separator",
+      "input": "000102030405060708090a0b0c0d0e0f\u001f101112131415161718191a1b1c1d1e1f",
+      "expected_error_code": "SEED_STRING_UNRECOGNIZED",
+      "note": "U+001F is a control character without the White_Space property."
+    },
+    {
+      "name": "bech32-inner-space",
+      "input": "L309-SEED-1QQQQQQQQQQQQQQQQQQQ QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQLFUN82",
+      "expected_error_code": "SEED_STRING_BAD_CHECKSUM",
+      "note": "The checksummed form is one token: white space is tolerated around it, not inside."
+    }
+  ],
+  "recipient_vectors": [
+    {
+      "name": "recipient-white-space-padded",
+      "input": "\u00a0\tage1c5nucqtq8scv8pccm69lhjn275rrdy7pf6a4mnzzk0mn3807v4rs854kww\u0085\n",
+      "expected_kem": "x25519",
+      "expected_public_key_hex": "c527cc01603c30c38718de8bfbca6af5063693c14ebb5dcc42b3f7389dfe6547"
+    },
+    {
+      "name": "recipient-leading-byte-order-mark",
+      "input": "\ufeffage1c5nucqtq8scv8pccm69lhjn275rrdy7pf6a4mnzzk0mn3807v4rs854kww",
+      "expected_rejected": true
+    },
+    {
+      "name": "recipient-trailing-byte-order-mark",
+      "input": "age1c5nucqtq8scv8pccm69lhjn275rrdy7pf6a4mnzzk0mn3807v4rs854kww\ufeff",
+      "expected_rejected": true
+    },
+    {
+      "name": "recipient-leading-unit-separator",
+      "input": "\u001fage1c5nucqtq8scv8pccm69lhjn275rrdy7pf6a4mnzzk0mn3807v4rs854kww",
+      "expected_rejected": true
+    },
+    {
+      "name": "recipient-inner-space",
+      "input": "age1c5nucqtq8scv8pccm69lhjn275 rrdy7pf6a4mnzzk0mn3807v4rs854kww",
+      "expected_rejected": true
+    }
+  ]
+}

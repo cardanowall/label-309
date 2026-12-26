@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "primitive": "sealed-poe-content-hashes",
+  "source": "How a sealed item's `hashes` map is judged, and how sealing and opening hold the content against it. Registered names: sha2-256 and blake2b-256, both with 32-byte digests.",
+  "description": "hashes_vectors: the judgement of the map alone, made by every function that takes one (sealing, opening, trial decryption, both key paths) before any key work: first every name (UNSUPPORTED_HASH_ALG), then every digest length (HASH_DIGEST_LENGTH_MISMATCH), then the empty map (ENC_REQUIRES_CONTENT_HASH); null means accepted. content_vectors: whether content_hex is the content the map names; every digest present must match. seal_vectors and passphrase_seal_vectors: sealing content the map does not name is refused with the typed error, and nothing is returned. open_vectors and passphrase_open_vectors: opening returns the plaintext only when it is the content the map names; otherwise the outcome is the reason CONTENT_HASH_MISMATCH, without the plaintext.",
+  "hashes_vectors": [
+    {
+      "name": "sha2-256-only",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "expected_error_code": null
+    },
+    {
+      "name": "blake2b-256-only",
+      "hashes": {
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_error_code": null
+    },
+    {
+      "name": "both-registered",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_error_code": null
+    },
+    {
+      "name": "empty-map",
+      "hashes": {},
+      "expected_error_code": "ENC_REQUIRES_CONTENT_HASH"
+    },
+    {
+      "name": "unregistered-name-only",
+      "hashes": {
+        "md5": "01010101010101010101010101010101"
+      },
+      "expected_error_code": "UNSUPPORTED_HASH_ALG",
+      "note": "Every name is judged: a map with no registered name is refused for the name it does carry, not as empty."
+    },
+    {
+      "name": "unregistered-name-next-to-a-registered-one",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "sha3-256": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "expected_error_code": "UNSUPPORTED_HASH_ALG"
+    },
+    {
+      "name": "registered-name-in-another-case",
+      "hashes": {
+        "SHA2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "expected_error_code": "UNSUPPORTED_HASH_ALG"
+    },
+    {
+      "name": "digest-31-bytes",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200f"
+      },
+      "expected_error_code": "HASH_DIGEST_LENGTH_MISMATCH"
+    },
+    {
+      "name": "digest-33-bytes",
+      "hashes": {
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d09500"
+      },
+      "expected_error_code": "HASH_DIGEST_LENGTH_MISMATCH"
+    },
+    {
+      "name": "empty-digest",
+      "hashes": {
+        "sha2-256": ""
+      },
+      "expected_error_code": "HASH_DIGEST_LENGTH_MISMATCH"
+    },
+    {
+      "name": "unregistered-name-and-short-digest",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200f",
+        "md5": "01010101010101010101010101010101"
+      },
+      "expected_error_code": "UNSUPPORTED_HASH_ALG",
+      "note": "Two faults: the names are judged before the lengths, whatever the order of the entries."
+    }
+  ],
+  "content_vectors": [
+    {
+      "name": "one-digest-matches",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "expected_matches": true,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "blake2b-256-alone-matches",
+      "hashes": {
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_matches": true,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "both-digests-match",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_matches": true,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "digest-of-other-content",
+      "hashes": {
+        "sha2-256": "562fe6580d96f26dfae3c4c8e6549450d9c070b6065d83c2f10de1057e3a4164"
+      },
+      "expected_matches": false,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "first-digest-right-second-wrong",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "d5814a75c6de32bab6f00663765ec2937213c215b850029aa643c6471d1020d4"
+      },
+      "expected_matches": false,
+      "note": "Every digest in the map must match.",
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "first-digest-wrong-second-right",
+      "hashes": {
+        "sha2-256": "562fe6580d96f26dfae3c4c8e6549450d9c070b6065d83c2f10de1057e3a4164",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_matches": false,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "sha2-256-digest-under-the-blake2b-256-name",
+      "hashes": {
+        "blake2b-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "expected_matches": false,
+      "content_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    }
+  ],
+  "seal_vectors": [
+    {
+      "name": "seal-digest-of-other-content",
+      "hashes": {
+        "sha2-256": "562fe6580d96f26dfae3c4c8e6549450d9c070b6065d83c2f10de1057e3a4164"
+      },
+      "kem": "x25519",
+      "recipient_publics_hex": [
+        "7a1a4e709bf085ac494aba0469b9b1eda0ab1f78b16aabb79ffeda90623e8522",
+        "132c442be010fbd57e72603328aa76e71fccc1503aae219327d14d9c9993f472"
+      ],
+      "ephemeral_secrets_hex": [
+        "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2"
+      ],
+      "cek_hex": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+      "plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73",
+      "expected_error_code": "CONTENT_HASH_MISMATCH"
+    },
+    {
+      "name": "seal-one-of-two-digests-wrong",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "d5814a75c6de32bab6f00663765ec2937213c215b850029aa643c6471d1020d4"
+      },
+      "kem": "x25519",
+      "recipient_publics_hex": [
+        "7a1a4e709bf085ac494aba0469b9b1eda0ab1f78b16aabb79ffeda90623e8522",
+        "132c442be010fbd57e72603328aa76e71fccc1503aae219327d14d9c9993f472"
+      ],
+      "ephemeral_secrets_hex": [
+        "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2"
+      ],
+      "cek_hex": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+      "plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73",
+      "expected_error_code": "CONTENT_HASH_MISMATCH"
+    }
+  ],
+  "passphrase_seal_vectors": [
+    {
+      "name": "passphrase-seal-digest-of-other-content",
+      "passphrase": "correct horse battery staple",
+      "salt_hex": "303132333435363738393a3b3c3d3e3f",
+      "params": {
+        "m": 65536,
+        "t": 3,
+        "p": 1
+      },
+      "nonce_hex": "606162636465666768696a6b6c6d6e6f7071727374757677",
+      "plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73",
+      "hashes": {
+        "sha2-256": "562fe6580d96f26dfae3c4c8e6549450d9c070b6065d83c2f10de1057e3a4164"
+      },
+      "expected_error_code": "CONTENT_HASH_MISMATCH"
+    }
+  ],
+  "open_vectors": [
+    {
+      "name": "opens-under-both-digests",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "epk_hex": "4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "a6a6803385653ee987a5e1349d770befed7a55dd973dd2031e13b7448646f8c325eb8314e728d1a82693fa2e3ebc93c2"
+          },
+          {
+            "epk_hex": "19d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "5d2bf018691d5791f40fc1faa1bf5b6278fc80c7e36a7f056e2638ff998fdbf83b6a3658c7fa242587139c96888ca53c"
+          }
+        ],
+        "slots_mac_hex": "91bbbf53fd4ab26ca1ca35d2f3e0342564104b6f2196846ea29bc6ea0da45fe4"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec750e9a7116270d22887b76676b24d83b83f0d1dc5fad8b0ac349c84ef5ce",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "recipient_secrets_hex": [
+        "4141414141414141414141414141414141414141414141414141414141414141"
+      ],
+      "expected_matched": true,
+      "expected_plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "opens-under-blake2b-256-alone",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "epk_hex": "4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "a6a6803385653ee987a5e1349d770befed7a55dd973dd2031e13b7448646f8c325eb8314e728d1a82693fa2e3ebc93c2"
+          },
+          {
+            "epk_hex": "19d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "5d2bf018691d5791f40fc1faa1bf5b6278fc80c7e36a7f056e2638ff998fdbf83b6a3658c7fa242587139c96888ca53c"
+          }
+        ],
+        "slots_mac_hex": "6c7cdc9c36c909e1a12d4c2dd0a69f8d6699f796aebb5b3b340ac281024476bb"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec750e9a7116270d22887b76676b24d83b83f0d1dc5fad8b0ac349c84ef5ce",
+      "hashes": {
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "recipient_secrets_hex": [
+        "4141414141414141414141414141414141414141414141414141414141414141"
+      ],
+      "expected_matched": true,
+      "expected_plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "hybrid-opens-under-both-digests",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "mlkem768x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "kem_ct_hex": "6229911799571c8ddd572b5ed756ed282a08a2c41be3a1be573c3514d010d499a11513a0441e6a5eda2949f4ac947229836e05a8a7339e65eaa6cbe3ebf07d6f194277a5b96417744f42115b425e97e465284497b1ea91e2ff89cb26426dcbb4c3f05f4b70ffac17e65579c19cb1aca41d3aba5b9d1abdff5d3ea7d57b930205d2e4e25d552d1defd1cf44d8b839b8cc71f281ab3a2e0ccef0039f2e5e63921542cee49dbcb07cd02749388f35a96ea5a833be0848b61cd3f58875dd9b0206de660fb47f69bbd67b3ff0cb9189c36279f39a6ee8e125cfbfaf0feda8acd54467c232cfd8fa660235f5d24f85fc857c3ccd8764632aa06f9c8ab2558f3fb9790dc17545cea6f1cbca8291bba4c66273f68750f0e6a314daa35879f3ad382f172f4fa1bc78a83c22a88d58d43c0047962ae512d76e3823521524c2c539dd32d9f4da99bddf0bd87a617e85936f0af0699834831512190239323689203afbde9481855a7146f7a04c815823daff76f42505a01dd61568928f39cc35350120043ef7571d51df332816be1ad282425c311f90c61f5f01e14777c5fd9af8ada476e863e286ce36076e764a3db8e6927c41f2dd52459b5b97253e85818170731a622cbf137f26b78fa5a27a4f45256a3777eceb3aa69009a79914387efcd0d27a1bc3668ddab53f5485492496a0f84398cfa7591e978f229eb85b2b3f9a08adeaf71ba6d5127587cefeb599289076303d01b243861c8e10e3d0b5e30bd9b6ca1dd176921ad9006efdb309b23d5d7c51dbcb0b0603ae74b297582fbef3d019c3a60256c320109eb97f19486524786a769d29d0482fc2b5bc56b25d017dea5e4f0229e351160f7a1749235e43f0ed7fe47a2c5c7b8550946521af39c2e0865b2886e102c794c068759aa0ee41b0a83ddd2c649fdb54fbff2fc0753cf6d8125af2c3e91d0ea4c4b6adadf7c200857c1091f1bb74b139f2a4a137f5ab242044d9310d6428e8b532a09d45dde88cfc06a18cf04999652a35511065627545ed979362f437cec281cb58d21e95cb408f48bfe9172717eddd971ca56c1e9c3998deaad3c97e6ee497b59139f9ae03eeb800b7f6167744bb4cdcf596ca511f96a928f019521f28aa405264ca71e3ec4b2a3c8cbcd18009e225c5460ffda790af7602e8ee2063970fd94b6da41217cc2926fa218a58f6feeb65522484f12a5ea5b0d28b5243f901acffe9a05982750bd095aef6b6e0e02cbf75bfa4aff24680f68b7c50883cfc5c564ed82e9b7c6f5d5fc0a72cf7b3dd0d9987b5fd3d4f16958271919e7c4b6d956a23235c80d9a5ff6dcc88b7a9db38e59b29474e37db69f6c7611ca09bf048fcce4ce3a42b9f0d88182f77698855cd1acd33e82ad7ffe87e127586cb185c79a17cee2bf2fa5904384925ff1f11142e179738178bc3e36051f176d38447ab0f7e0cf1794f2151fc0603eb2d930a1f56531c1888e4cc294a9ca4590f7b3da16756930b0ba58f75b533a0b0374d5802d22eb3f6912731f80c8b6dd07294c05b6acdef4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "d3340bd0018bb9cad7d5c4544e587a3f49c52c36c0952692b35c63b3f891c8df6519637343483ed7fadf522455f99c39"
+          },
+          {
+            "kem_ct_hex": "15dc69c0caa00167eeb6802155a3d725241017ceea2793fb0cc7ee2507e34341e17e466b54b0eaeb3c3d6bcef002bc24b3a798cd8e9f87c0b10024e6778e4744901cfefaaf85c0a8b1ee39bf412674096d98cdafb8a691a0f0a1ff5203e7112a058d4b330c87f5c6f66d33996df6ded6e5a0cf0f1fd3b423540fd67e0a7745e153e40aa1de2516c1801e1255c1f7c7a00c57f1c1443a573c6e7abfe1b3c96cdb1b7383b5061b7367723ea1b1d7e95adead6b389f4b92ffa81dd84d18991ce80b59280623e85cb3c2349978d66a8e8746c54212f3684fae0258399ac8d5b9860ce510fe9120bc40fc85614779bdb4dff0430a849add342d23e01b1ccb6edc1ed6cd1eb418f4efd3ca62c0439803b932c2f13edd44ad79099fb663260540568047f7424151a34e882a0d09037b7b97ad914d95ea9873205cddc70e95a8df453e41348e578c1b9cce90b6f0c29e42248c4818fa956693791334a51118417ad802730a6307873f2714e999ca5c9cf3be1bc3a78e2580257b1a5f133d3ac9e8909ef5116e988e20b4758735a5d4543a3d496f80fdb50e6d674afe6dbfdff4ebbc14a0904bb7fad01de012eafa9651e0950db767d5fd531185cceec69a9ad5503c5649a53301fcc6cfcf8c5abb7d2f8fd6d794216b817940688ab3426732f1e41fc7d44ad974ed02aa0ddb60ddb6970681cc0b0f3acde31450383a09c4e5b621faf4d6c51bde45d467f929290bb685d2e4f8b876fa94247548d461add649ba10b00b3cafb263727747cca5ae2b8b7130f772c33e8593bf6f652707b949134fb964b6f5a98a803b09e2b08ed0a2c2a4dcca4c8ff77594f6330db50bd9667d7f450da2806aa682ff68a8ec41da97502a968374f6434294ff702391b3f3b4db56606bc356662f5cb4e2205c27d09e7df7dd0a383f06871729ba930d5a2a0e722de19c5b8587afcb72683ea91e6c18e22c62728e91fdf718e41ed825db76b25ae349527f0e89e5686f7e012a865aded2322095f657b5a56800a2c8e18ac44718c541e4a3f9588666c588e152bb2cde2fbbe619042a2e3456e266e45e5f13dba69a9ceb4aa7036935ef9220761f5498575c83136f1f8f8b548a4363d01a17ab3e04a0ba7ce768519e1d00ed7e0318423e7a99c6c9e9046034abae884fceaf35ac1cfbb71b9ce43f59f99f08551b23ef49d5730892b8d264deeb94808fb4bd30fd541352da837ea932dfbd61d8e8f52ff501d9f22f92337d8ba4ed734bddba39bf4dff4522757789ff969d54232f697c2d958d10c70ad2d8103825ec314dd9f4430020ddd2e2d4c51399afc4a29e632ae9c78610d9a881c0a1386f28be95ff949c7aa720a6a91521026e376f2e0ffdf763c5c357edd4a1ac778527f0bf6ccf0f0f67d217b80eebe64b74b04041804b8cf5d7ee6ace1cdd25e6a5925a63dd5cacf0661634a46083819ad16cb93a7acb921cbd12ffdc836b3877ce9fe580b525dc5b367806b1eede4e898f223f3d6ad9f0bd55eeb291779774fbe4e814929e88a3f7b675f7ab3719d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "83587e90df2212d6226c60c117d6800bc453aa268bd25654dd389d48172eb1d4afd50c608d63d95cdd385269135046bc"
+          }
+        ],
+        "slots_mac_hex": "19d5a8d464938302bae75426537757d101c9b569aa84b85d0d06be367114bad9"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec750e9a7116270d22887b76676b24d83b83f0d1dc5fad8b0ac349c84ef5ce",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "recipient_secrets_hex": [
+        "5151515151515151515151515151515151515151515151515151515151515151"
+      ],
+      "expected_matched": true,
+      "expected_plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "body-is-other-content",
+      "note": "The envelope and every chunk authenticate: the sender sealed content the record does not name. No plaintext is returned.",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "epk_hex": "4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "a6a6803385653ee987a5e1349d770befed7a55dd973dd2031e13b7448646f8c325eb8314e728d1a82693fa2e3ebc93c2"
+          },
+          {
+            "epk_hex": "19d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "5d2bf018691d5791f40fc1faa1bf5b6278fc80c7e36a7f056e2638ff998fdbf83b6a3658c7fa242587139c96888ca53c"
+          }
+        ],
+        "slots_mac_hex": "7caad4209c32106929c1888a660f978e1013a96296b7ff361f93e46d25fb0599"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec73029a71162b046c9f767d70217664cbc226dfbc80beed4f4a2993f8843b",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "recipient_secrets_hex": [
+        "4141414141414141414141414141414141414141414141414141414141414141"
+      ],
+      "expected_matched": false,
+      "expected_reason": "CONTENT_HASH_MISMATCH"
+    },
+    {
+      "name": "one-of-two-digests-is-of-other-content",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "epk_hex": "4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "a6a6803385653ee987a5e1349d770befed7a55dd973dd2031e13b7448646f8c325eb8314e728d1a82693fa2e3ebc93c2"
+          },
+          {
+            "epk_hex": "19d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "5d2bf018691d5791f40fc1faa1bf5b6278fc80c7e36a7f056e2638ff998fdbf83b6a3658c7fa242587139c96888ca53c"
+          }
+        ],
+        "slots_mac_hex": "62bbb17658ceed28d39f59f2dde55cd3f0686c932457434db78aaa8033bb8718"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec750e9a7116270d22887b76676b24d83b83f0d1dc5fad8b0ac349c84ef5ce",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "d5814a75c6de32bab6f00663765ec2937213c215b850029aa643c6471d1020d4"
+      },
+      "recipient_secrets_hex": [
+        "4141414141414141414141414141414141414141414141414141414141414141"
+      ],
+      "expected_matched": false,
+      "expected_reason": "CONTENT_HASH_MISMATCH"
+    },
+    {
+      "name": "hybrid-body-is-other-content",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "kem": "mlkem768x25519",
+        "nonce_hex": "808182838485868788898a8b8c8d8e8f9091929394959697",
+        "slots": [
+          {
+            "kem_ct_hex": "6229911799571c8ddd572b5ed756ed282a08a2c41be3a1be573c3514d010d499a11513a0441e6a5eda2949f4ac947229836e05a8a7339e65eaa6cbe3ebf07d6f194277a5b96417744f42115b425e97e465284497b1ea91e2ff89cb26426dcbb4c3f05f4b70ffac17e65579c19cb1aca41d3aba5b9d1abdff5d3ea7d57b930205d2e4e25d552d1defd1cf44d8b839b8cc71f281ab3a2e0ccef0039f2e5e63921542cee49dbcb07cd02749388f35a96ea5a833be0848b61cd3f58875dd9b0206de660fb47f69bbd67b3ff0cb9189c36279f39a6ee8e125cfbfaf0feda8acd54467c232cfd8fa660235f5d24f85fc857c3ccd8764632aa06f9c8ab2558f3fb9790dc17545cea6f1cbca8291bba4c66273f68750f0e6a314daa35879f3ad382f172f4fa1bc78a83c22a88d58d43c0047962ae512d76e3823521524c2c539dd32d9f4da99bddf0bd87a617e85936f0af0699834831512190239323689203afbde9481855a7146f7a04c815823daff76f42505a01dd61568928f39cc35350120043ef7571d51df332816be1ad282425c311f90c61f5f01e14777c5fd9af8ada476e863e286ce36076e764a3db8e6927c41f2dd52459b5b97253e85818170731a622cbf137f26b78fa5a27a4f45256a3777eceb3aa69009a79914387efcd0d27a1bc3668ddab53f5485492496a0f84398cfa7591e978f229eb85b2b3f9a08adeaf71ba6d5127587cefeb599289076303d01b243861c8e10e3d0b5e30bd9b6ca1dd176921ad9006efdb309b23d5d7c51dbcb0b0603ae74b297582fbef3d019c3a60256c320109eb97f19486524786a769d29d0482fc2b5bc56b25d017dea5e4f0229e351160f7a1749235e43f0ed7fe47a2c5c7b8550946521af39c2e0865b2886e102c794c068759aa0ee41b0a83ddd2c649fdb54fbff2fc0753cf6d8125af2c3e91d0ea4c4b6adadf7c200857c1091f1bb74b139f2a4a137f5ab242044d9310d6428e8b532a09d45dde88cfc06a18cf04999652a35511065627545ed979362f437cec281cb58d21e95cb408f48bfe9172717eddd971ca56c1e9c3998deaad3c97e6ee497b59139f9ae03eeb800b7f6167744bb4cdcf596ca511f96a928f019521f28aa405264ca71e3ec4b2a3c8cbcd18009e225c5460ffda790af7602e8ee2063970fd94b6da41217cc2926fa218a58f6feeb65522484f12a5ea5b0d28b5243f901acffe9a05982750bd095aef6b6e0e02cbf75bfa4aff24680f68b7c50883cfc5c564ed82e9b7c6f5d5fc0a72cf7b3dd0d9987b5fd3d4f16958271919e7c4b6d956a23235c80d9a5ff6dcc88b7a9db38e59b29474e37db69f6c7611ca09bf048fcce4ce3a42b9f0d88182f77698855cd1acd33e82ad7ffe87e127586cb185c79a17cee2bf2fa5904384925ff1f11142e179738178bc3e36051f176d38447ab0f7e0cf1794f2151fc0603eb2d930a1f56531c1888e4cc294a9ca4590f7b3da16756930b0ba58f75b533a0b0374d5802d22eb3f6912731f80c8b6dd07294c05b6acdef4c2817a9d668ed844d2f95b93b69ecb8485095783a015a424164b0d09702894f",
+            "wrap_hex": "d3340bd0018bb9cad7d5c4544e587a3f49c52c36c0952692b35c63b3f891c8df6519637343483ed7fadf522455f99c39"
+          },
+          {
+            "kem_ct_hex": "15dc69c0caa00167eeb6802155a3d725241017ceea2793fb0cc7ee2507e34341e17e466b54b0eaeb3c3d6bcef002bc24b3a798cd8e9f87c0b10024e6778e4744901cfefaaf85c0a8b1ee39bf412674096d98cdafb8a691a0f0a1ff5203e7112a058d4b330c87f5c6f66d33996df6ded6e5a0cf0f1fd3b423540fd67e0a7745e153e40aa1de2516c1801e1255c1f7c7a00c57f1c1443a573c6e7abfe1b3c96cdb1b7383b5061b7367723ea1b1d7e95adead6b389f4b92ffa81dd84d18991ce80b59280623e85cb3c2349978d66a8e8746c54212f3684fae0258399ac8d5b9860ce510fe9120bc40fc85614779bdb4dff0430a849add342d23e01b1ccb6edc1ed6cd1eb418f4efd3ca62c0439803b932c2f13edd44ad79099fb663260540568047f7424151a34e882a0d09037b7b97ad914d95ea9873205cddc70e95a8df453e41348e578c1b9cce90b6f0c29e42248c4818fa956693791334a51118417ad802730a6307873f2714e999ca5c9cf3be1bc3a78e2580257b1a5f133d3ac9e8909ef5116e988e20b4758735a5d4543a3d496f80fdb50e6d674afe6dbfdff4ebbc14a0904bb7fad01de012eafa9651e0950db767d5fd531185cceec69a9ad5503c5649a53301fcc6cfcf8c5abb7d2f8fd6d794216b817940688ab3426732f1e41fc7d44ad974ed02aa0ddb60ddb6970681cc0b0f3acde31450383a09c4e5b621faf4d6c51bde45d467f929290bb685d2e4f8b876fa94247548d461add649ba10b00b3cafb263727747cca5ae2b8b7130f772c33e8593bf6f652707b949134fb964b6f5a98a803b09e2b08ed0a2c2a4dcca4c8ff77594f6330db50bd9667d7f450da2806aa682ff68a8ec41da97502a968374f6434294ff702391b3f3b4db56606bc356662f5cb4e2205c27d09e7df7dd0a383f06871729ba930d5a2a0e722de19c5b8587afcb72683ea91e6c18e22c62728e91fdf718e41ed825db76b25ae349527f0e89e5686f7e012a865aded2322095f657b5a56800a2c8e18ac44718c541e4a3f9588666c588e152bb2cde2fbbe619042a2e3456e266e45e5f13dba69a9ceb4aa7036935ef9220761f5498575c83136f1f8f8b548a4363d01a17ab3e04a0ba7ce768519e1d00ed7e0318423e7a99c6c9e9046034abae884fceaf35ac1cfbb71b9ce43f59f99f08551b23ef49d5730892b8d264deeb94808fb4bd30fd541352da837ea932dfbd61d8e8f52ff501d9f22f92337d8ba4ed734bddba39bf4dff4522757789ff969d54232f697c2d958d10c70ad2d8103825ec314dd9f4430020ddd2e2d4c51399afc4a29e632ae9c78610d9a881c0a1386f28be95ff949c7aa720a6a91521026e376f2e0ffdf763c5c357edd4a1ac778527f0bf6ccf0f0f67d217b80eebe64b74b04041804b8cf5d7ee6ace1cdd25e6a5925a63dd5cacf0661634a46083819ad16cb93a7acb921cbd12ffdc836b3877ce9fe580b525dc5b367806b1eede4e898f223f3d6ad9f0bd55eeb291779774fbe4e814929e88a3f7b675f7ab3719d80204bf85f3e1118e1b23410c88f0d0eeced5156f4c5bdf347b14ed7ec63f",
+            "wrap_hex": "83587e90df2212d6226c60c117d6800bc453aa268bd25654dd389d48172eb1d4afd50c608d63d95cdd385269135046bc"
+          }
+        ],
+        "slots_mac_hex": "386055821892b73ecbab4fd7da2d16bd232f997f42bd26d1879015e5c6a60e7a"
+      },
+      "ciphertext_hex": "742c0ca7bae34d508ca7b2de1949620d05687ac9569426ec73029a71162b046c9f767d70217664cbc226dfbc80beed4f4a2993f8843b",
+      "hashes": {
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "recipient_secrets_hex": [
+        "5151515151515151515151515151515151515151515151515151515151515151"
+      ],
+      "expected_matched": false,
+      "expected_reason": "CONTENT_HASH_MISMATCH"
+    }
+  ],
+  "passphrase_open_vectors": [
+    {
+      "name": "passphrase-opens-under-both-digests",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "nonce_hex": "606162636465666768696a6b6c6d6e6f7071727374757677",
+        "passphrase": {
+          "alg": "argon2id",
+          "salt_hex": "303132333435363738393a3b3c3d3e3f",
+          "params": {
+            "m": 65536,
+            "t": 3,
+            "p": 1
+          }
+        }
+      },
+      "ciphertext_hex": "fb4fc99b66b5ee7d0c1bc8fbbbf11d57f2893d69a93e21c1fea32d3570b012d76a55af54ea5fe890b5ab88db923325142e52daef4d64bbafaf7083e4516067f8e8936e8305240fedb8229ce8dccd5c31b6b565eb0e8d",
+      "passphrase": "correct horse battery staple",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5",
+        "blake2b-256": "c564afda8512bbe0df223cf980434db46275b211765b7a700fd31fc8c513d095"
+      },
+      "expected_matched": true,
+      "expected_plaintext_hex": "6c6162656c20333039207365616c6564206974656d3a206f72646572206f6620636865636b73"
+    },
+    {
+      "name": "passphrase-body-is-other-content",
+      "envelope": {
+        "scheme": 1,
+        "aead": "chacha20-poly1305-stream64k",
+        "nonce_hex": "606162636465666768696a6b6c6d6e6f7071727374757677",
+        "passphrase": {
+          "alg": "argon2id",
+          "salt_hex": "303132333435363738393a3b3c3d3e3f",
+          "params": {
+            "m": 65536,
+            "t": 3,
+            "p": 1
+          }
+        }
+      },
+      "ciphertext_hex": "d1ac4b3ab78446348e14214d8290b695f66674a341ccc3f331bdc075f340363f6a55af54ea5fe890b5ab88db923325142e52daef4d64bbafa97c83e4516c6eb6ff9e65944f762397f4365b80489d08d0abb03d37df1d",
+      "passphrase": "correct horse battery staple",
+      "hashes": {
+        "sha2-256": "f2428b1a6b6a5f53c71f0b7674728a1a0d9bedc7b5b00f8b0139e02bfb200ff5"
+      },
+      "expected_matched": false,
+      "expected_reason": "CONTENT_HASH_MISMATCH"
+    }
+  ]
+}
